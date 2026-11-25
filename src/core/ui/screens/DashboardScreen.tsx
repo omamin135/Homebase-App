@@ -1,16 +1,12 @@
 import { Link } from "expo-router";
 import { Pressable, View } from "react-native";
 import { moduleRegistry } from "../../module-registry";
-import { colors, moduleTheme, radius } from "../../theme";
+import { moduleTheme, radius } from "../../theme";
 import { AppText } from "../components/AppText";
-import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
-import { useSnackbar } from "../components/snackbar/useSnackbar";
 
 export function DashboardScreen() {
-  const { showError, showSuccess } = useSnackbar();
-
   return (
     <Screen title="Homebase">
       {moduleRegistry.length === 0 ? (
@@ -60,29 +56,6 @@ export function DashboardScreen() {
           );
         })
       )}
-
-      <Pressable
-        onPress={() => {
-          throw new Error("error");
-        }}
-      >
-        <AppText>error</AppText>
-      </Pressable>
-
-      {/* TEMPORARY: snackbar preview. Remove when done. */}
-      <Card>
-        <AppText variant="sectionHeading">Snackbar test</AppText>
-        <Button
-          label="Show error"
-          color={colors.semantic.danger.primary}
-          onPress={() => showError("Something failed to save. Please try again.")}
-        />
-        <Button
-          label="Show success"
-          color={colors.semantic.success.primary}
-          onPress={() => showSuccess("Backup exported")}
-        />
-      </Card>
     </Screen>
   );
 }

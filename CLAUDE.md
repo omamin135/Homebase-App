@@ -10,6 +10,8 @@ Personal Android life-management app: a dashboard plus self-contained modules. E
 
 @claude_docs/design_system/UI_Design_System.md holds the design tokens (neutral palette, per-module accent colors), typography, component rules and React Native token structure. Follow it for all UI work. Never hardcode hex values in screens: use the central token file.
 
+`claude_docs/design_system/Concept_Designs.webp` shows concept screens and is the main layout reference (screen structure, headers, lists, fixed bottom tab bar). Its colors are not exact, and the module names in it are only examples, not decided modules.
+
 `claude_docs/design_system/Intial_Design_Reference.jpg` is a rough style reference only (overall feel, card shapes, spacing, chart and nav styling). It is not a layout to copy, and its colors are not the app's palette. The tokens in the design document always win.
 
 ## Read the components guide before building features

@@ -12,8 +12,11 @@ export function Button({ label, color = colors.neutral.text.primary, disabled, s
   return (
     <Pressable
       disabled={disabled}
+      android_ripple={{ color: colors.neutral.ripple.onDark }}
       style={(state) => [
         {
+          // Clips the ripple to the pill shape.
+          overflow: 'hidden',
           alignItems: 'center',
           paddingVertical: spacing.md,
           paddingHorizontal: spacing.xl,

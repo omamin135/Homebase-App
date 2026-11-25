@@ -27,6 +27,9 @@ export const colors = {
     text: { primary: '#343A38', secondary: '#858D88' },
     border: { subtle: '#E5E9E6' },
     icon: { muted: '#858D88' },
+    // Android press ripple. onLight: on white/neutral surfaces (charcoal at
+    // 12%). onDark: on charcoal or accent fills (white at 24%).
+    ripple: { onLight: 'rgba(52, 58, 56, 0.12)', onDark: 'rgba(255, 255, 255, 0.24)' },
   },
   semantic: {
     danger: { primary: '#B5483F', container: '#F6E1DE' },

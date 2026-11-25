@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, spacing } from "../../theme";
-import { BOTTOM_NAV_HEIGHT, BOTTOM_NAV_OFFSET } from "../navigation/bottom-nav";
 import { AppText } from "./AppText";
 
 type Props = { title?: string; children: ReactNode };
@@ -15,9 +14,8 @@ export function Screen({ title, children }: Props) {
       style={{ flex: 1, backgroundColor: colors.neutral.background.primary }}
       contentContainerStyle={{
         paddingTop: insets.top + spacing.xl,
-        // Clear the floating bottom navigation bar.
-        paddingBottom:
-          insets.bottom + BOTTOM_NAV_OFFSET + BOTTOM_NAV_HEIGHT + spacing.xl,
+        // The tab bar below handles the bottom safe area.
+        paddingBottom: spacing.xl,
         paddingHorizontal: spacing.lg,
         gap: spacing.md,
       }}
