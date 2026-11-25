@@ -42,6 +42,7 @@ Do not put routine work in the spec. Leave out feature progress, task lists, per
 - Every table has `Id`, `CreateDate` and `ModifiedDate`. All table and column names are PascalCase.
 - Jotai atoms hold UI state only. The database is the source of truth.
 - Style components inline (`style={{ ... }}`) using theme tokens. Do not use `StyleSheet.create`. Reuse the shared components in `src/core/ui/components/` before writing new styling.
+- Keep code local until it is needed elsewhere. A component, helper, constant or type used by one screen or module lives in that screen's or module's folder (e.g. `src/core/ui/screens/dashboard/`). Move it to a shared place (`src/core/ui/components/`, `src/core/`) only when a second user actually needs it, or when it is designed from the start as shared infrastructure (theme tokens, the module registry, the snackbar). Don't pre-share for a hypothetical future use.
 - Whenever you add, change or remove a shared component in `src/core/ui/components/`, update `claude_docs/COMPONENTS.md` in the same change.
 - Conditional rendering: use `{cond && <X />}` rather than `{cond ? <X /> : null}`. Use a ternary only when both branches render something. The condition must be a real boolean: coerce strings and numbers with `!!value`, because a bare `0` or `""` crashes React Native. Lint enforces this (`react/jsx-no-leaked-render`).
 - Entry chain is `index.ts` -> `src/App.tsx` -> `src/Providers.tsx`. Add new context providers in `Providers.tsx`.

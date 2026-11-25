@@ -1,14 +1,32 @@
 import { Link } from "expo-router";
-import { Pressable, View } from "react-native";
-import { moduleRegistry } from "../../module-registry";
-import { moduleTheme, radius } from "../../theme";
-import { AppText } from "../components/AppText";
-import { Card } from "../components/Card";
-import { Screen } from "../components/Screen";
+import { Image, Pressable, View } from "react-native";
+import { getGreeting } from "./greeting";
+import { moduleRegistry } from "../../../module-registry";
+import { OWNER_NAME } from "./profile";
+import { moduleTheme, radius } from "../../../theme";
+import { AppText } from "../../components/AppText";
+import { Card } from "../../components/Card";
+import { Header } from "./Header";
+import { Screen } from "../../components/Screen";
+
+// PNG render of assets/logo-mark.svg (transparent background).
+const logoMark = require("../../../../../assets/logo-mark.png");
 
 export function DashboardScreen() {
   return (
-    <Screen title="Homebase">
+    <Screen>
+      <Header
+        overline={`${getGreeting(new Date())},`}
+        title={OWNER_NAME}
+        trailing={
+          <Image
+            source={logoMark}
+            accessibilityLabel="Homebase"
+            resizeMode="contain"
+            style={{ width: 40, height: 40 }}
+          />
+        }
+      />
       {moduleRegistry.length === 0 ? (
         <Card>
           <AppText variant="sectionHeading">No modules yet</AppText>
