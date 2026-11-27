@@ -79,10 +79,8 @@ export function NewRecipeScreen() {
     const outcome = await save(values);
     // `invalid` can't normally happen (the resolver ran the same checks) and
     // `failed` has already shown a snackbar, so only a save leaves the screen.
-    if (outcome.status === 'saved') {
-      if (router.canGoBack()) router.back();
-      else router.replace('/recipe');
-    }
+    // The form is replaced by the new recipe, so back goes to the list.
+    if (outcome.status === 'saved') router.replace(`/recipe/${outcome.id}`);
   };
 
   return (
