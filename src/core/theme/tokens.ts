@@ -31,6 +31,8 @@ export const colors = {
     // Android press ripple. onLight: on white/neutral surfaces (charcoal at
     // 12%). onDark: on charcoal or accent fills (white at 24%).
     ripple: { onLight: 'rgba(52, 58, 56, 0.12)', onDark: 'rgba(255, 255, 255, 0.24)' },
+    // Dims the screen behind a bottom sheet or dialog (charcoal at 40%).
+    scrim: 'rgba(52, 58, 56, 0.4)',
   },
   semantic: {
     danger: { primary: '#B5483F', container: '#F6E1DE' },

@@ -73,7 +73,7 @@ export function buildRecipeInput(form: RecipeFormValues): BuildRecipeInputResult
       description: form.description.trim(),
       servings,
       ingredients,
-      steps: form.steps.map((s) => s.trim()).filter((s) => s !== ''),
+      steps: form.steps.map((s) => s.text.trim()).filter((s) => s !== ''),
     },
   };
 }
@@ -85,7 +85,7 @@ export function emptyRecipeForm(): RecipeFormValues {
     description: '',
     servings: '',
     ingredients: [{ ingredientName: '', unitId: null, quantity: '', note: '' }],
-    steps: [''],
+    steps: [{ text: '' }],
   };
 }
 
@@ -101,7 +101,7 @@ export function recipeToFormValues(recipe: Recipe): RecipeFormValues {
       quantity: formatQuantity(line.quantity),
       note: line.note,
     })),
-    steps: recipe.steps.map((s) => s.text),
+    steps: recipe.steps.map((s) => ({ text: s.text })),
   };
 }
 

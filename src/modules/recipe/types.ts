@@ -65,7 +65,8 @@ export type RecipeFormValues = {
   description: string;
   servings: string;
   ingredients: RecipeIngredientFormValues[];
-  steps: string[];
+  /** Objects rather than strings so react-hook-form's useFieldArray can track them. */
+  steps: { text: string }[];
 };
 
 // Inline field errors. `ingredients` has one entry per form row, same order
