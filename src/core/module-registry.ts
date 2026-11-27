@@ -1,4 +1,6 @@
 import type { Href } from 'expo-router';
+import type { LucideIcon } from 'lucide-react-native';
+import ChefHat from 'lucide-react-native/icons/chef-hat';
 import type { ModuleKey } from './theme';
 
 export type ModuleDefinition = {
@@ -6,6 +8,8 @@ export type ModuleDefinition = {
   name: string;
   /** Key into colors.modules */
   theme: ModuleKey;
+  /** Lucide icon shown in the dashboard card's icon well */
+  icon: LucideIcon;
   /** Expo Router path of the module's entry screen */
   route: Href;
   /** Short line shown on the dashboard card */
@@ -13,4 +17,13 @@ export type ModuleDefinition = {
 };
 
 // Each module adds itself here. The dashboard renders whatever is registered.
-export const moduleRegistry: ModuleDefinition[] = [];
+export const moduleRegistry: ModuleDefinition[] = [
+  {
+    id: 'recipe',
+    name: 'Recipes',
+    theme: 'recipe',
+    icon: ChefHat,
+    route: '/recipe',
+    description: 'Save and browse your recipes',
+  },
+];

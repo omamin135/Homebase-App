@@ -2,6 +2,7 @@ import House from 'lucide-react-native/icons/house';
 import Settings from 'lucide-react-native/icons/settings';
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { moduleRegistry } from '../src/core/module-registry';
 import { colors } from '../src/core/theme';
 import { NavTab } from '../src/core/ui/navigation/NavTab';
 
@@ -29,6 +30,12 @@ export default function RootLayout() {
         <TabTrigger name="settings" href="/settings" asChild>
           <NavTab label="Settings" icon={Settings} />
         </TabTrigger>
+        {/* A route only exists in the tab navigator if it has a trigger, so each
+            module gets a hidden one. Without it, navigating to the module bounces
+            back to Home. Hidden triggers take no space in the bar. */}
+        {moduleRegistry.map((m) => (
+          <TabTrigger key={m.id} name={m.id} href={m.route} style={{ display: 'none' }} />
+        ))}
       </TabList>
     </Tabs>
   );

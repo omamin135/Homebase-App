@@ -12,13 +12,14 @@ export const accentPalette = {
   sage: { primary: '#789477', container: '#E4EDE2', subtle: '#F2F6F0' },
   teal: { primary: '#087F80', container: '#D9EEEE', subtle: '#EFF8F7' },
   lavender: { primary: '#8876AA', container: '#EAE4F3', subtle: '#F5F2F9' },
-  green: { primary: '#64866C', container: '#E3ECE4', subtle: '#F2F6F2' },
   rose: { primary: '#C16F7E', container: '#F4E2E6', subtle: '#FBF2F4' },
   amber: { primary: '#C58A36', container: '#F5E9D5', subtle: '#FBF6EC' },
 } as const satisfies Record<string, ModuleTheme>;
 
 // One accent set per module, added only when that module is being built.
-const modules = {} as const satisfies Record<string, ModuleTheme>;
+const modules = {
+  recipe: { primary: '#64866C', container: '#E3ECE4', subtle: '#F2F6F2' },
+} as const satisfies Record<string, ModuleTheme>;
 
 export const colors = {
   neutral: {

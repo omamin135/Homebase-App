@@ -3,7 +3,7 @@ import { Image, Pressable, View } from "react-native";
 import { getGreeting } from "./greeting";
 import { moduleRegistry } from "../../../module-registry";
 import { OWNER_NAME } from "./profile";
-import { moduleTheme, radius } from "../../../theme";
+import { colors, moduleTheme, radius } from "../../../theme";
 import { AppText } from "../../components/AppText";
 import { Card } from "../../components/Card";
 import { Header } from "./Header";
@@ -37,9 +37,13 @@ export function DashboardScreen() {
       ) : (
         moduleRegistry.map((m) => {
           const theme = moduleTheme(m.theme);
+          const Icon = m.icon;
           return (
             <Link key={m.id} href={m.route} asChild>
-              <Pressable>
+              <Pressable
+                android_ripple={{ color: colors.neutral.ripple.onLight }}
+                style={{ borderRadius: radius.card, overflow: "hidden" }}
+              >
                 <Card style={{ flexDirection: "row", alignItems: "center" }}>
                   <View
                     style={{
@@ -51,14 +55,7 @@ export function DashboardScreen() {
                       backgroundColor: theme.container,
                     }}
                   >
-                    <View
-                      style={{
-                        width: 14,
-                        height: 14,
-                        borderRadius: radius.pill,
-                        backgroundColor: theme.primary,
-                      }}
-                    />
+                    <Icon size={22} color={theme.primary} strokeWidth={1.75} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <AppText variant="sectionHeading">{m.name}</AppText>

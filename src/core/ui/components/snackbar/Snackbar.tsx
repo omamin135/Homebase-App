@@ -8,7 +8,7 @@ import type { SnackbarMessage } from './useSnackbar';
 const HIDDEN_Y = -240;
 
 type Props = {
-  /** Message to show, or null to slide out. A new object restarts the timer. */
+  /** Message to show, or null to slide out. A new object restarts the timer (unless it persists). */
   current: SnackbarMessage | null;
   onDismiss: () => void;
   /** Milliseconds before auto-dismiss. */
@@ -37,6 +37,8 @@ export function Snackbar({ current, onDismiss, duration = 5000 }: Props) {
         duration: 220,
         useNativeDriver: true,
       }).start();
+      // A persistent message has no timer: it stays until tapped or replaced.
+      if (current.persist) return;
       const timer = setTimeout(onDismiss, duration);
       return () => clearTimeout(timer);
     }

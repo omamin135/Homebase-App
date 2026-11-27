@@ -7,5 +7,5 @@ export const nowIso = (): string => new Date().toISOString();
 // modifiedDate again on every update.
 export const newRowBase = () => {
   const now = nowIso();
-  return { id: newId(), createDate: now, modifiedDate: now, deletedDate: null };
+  return { id: newId(), createDate: now, modifiedDate: now };
 };

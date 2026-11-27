@@ -1,10 +1,26 @@
-import { text } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import type { SQLiteColumnBuilderBase, SQLiteTableExtraConfigValue } from 'drizzle-orm/sqlite-core';
+import type { BuildColumns } from 'drizzle-orm/column-builder';
 
-// Spread into every table so none can miss the required columns.
-// TS properties are camelCase; database column names are PascalCase.
-export const baseColumns = {
-  id: text('Id').primaryKey(),
+// Every table is defined with baseTable, so none can miss the required
+// columns: `Id` first, then the table's own columns, then `CreateDate` and
+// `ModifiedDate` last. TS properties are camelCase; database column names are
+// PascalCase.
+const idColumn = { id: text('Id').primaryKey() };
+const auditColumns = {
   createDate: text('CreateDate').notNull(),
   modifiedDate: text('ModifiedDate').notNull(),
-  deletedDate: text('DeletedDate'),
 };
+
+export function baseTable<
+  TName extends string,
+  TColumns extends Record<string, SQLiteColumnBuilderBase>,
+>(
+  name: TName,
+  columns: TColumns,
+  extraConfig?: (
+    self: BuildColumns<TName, typeof idColumn & TColumns & typeof auditColumns, 'sqlite'>,
+  ) => SQLiteTableExtraConfigValue[],
+) {
+  return sqliteTable(name, { ...idColumn, ...columns, ...auditColumns }, extraConfig);
+}
