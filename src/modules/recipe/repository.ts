@@ -40,6 +40,9 @@ export interface RecipeRepository {
   /** The ingredient catalog, alphabetical. For the ingredient picker. */
   listIngredients(): Promise<Ingredient[]>;
 
+  /** Adds an ingredient to the catalog, even if one with the same name exists. */
+  createIngredient(name: string, defaultUnitId: string | null): Promise<Ingredient>;
+
   /** The seeded units, unordered (the UI decides how to sort them). For the unit picker. */
   listUnits(): Promise<Unit[]>;
 
@@ -208,6 +211,14 @@ export const sqliteRecipeRepository: RecipeRepository = {
       .from(recipeIngredient)
       .orderBy(sql`${recipeIngredient.name} collate nocase`);
     return rows.map(toIngredient);
+  },
+
+  async createIngredient(name, defaultUnitId) {
+    const [row] = await db
+      .insert(recipeIngredient)
+      .values({ ...newRowBase(), name: name.trim(), defaultUnitId })
+      .returning();
+    return toIngredient(row);
   },
 
   async listUnits() {

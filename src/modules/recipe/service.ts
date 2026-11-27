@@ -2,6 +2,7 @@
 import { formatQuantity, parseQuantity } from './quantity';
 import type { RecipeRepository } from './repository';
 import type {
+  AddIngredientResult,
   Ingredient,
   Recipe,
   RecipeFormErrors,
@@ -9,7 +10,10 @@ import type {
   RecipeInput,
   RecipeIngredientInput,
   SaveRecipeResult,
+  Unit,
+  UnitKind,
 } from './types';
+import { UnitId, UnitKindId } from './unit-ids';
 
 // Trims and collapses inner whitespace, so "  olive   oil " is "olive oil".
 const tidy = (text: string) => text.trim().replace(/\s+/g, ' ');
@@ -118,6 +122,59 @@ export function findIngredientByName(
   return ingredients.find((i) => tidy(i.name).toLowerCase() === key);
 }
 
+export type IngredientMatch = {
+  ingredient: Ingredient;
+  /** Where the search text starts in the name, for highlighting it. */
+  matchStart: number;
+  matchLength: number;
+};
+
+/**
+ * Ingredients whose name contains `query` (trimmed, case-insensitive): names
+ * that start with it first, then the rest, each part alphabetical.
+ */
+export function searchIngredients(ingredients: Ingredient[], query: string): IngredientMatch[] {
+  const needle = tidy(query).toLowerCase();
+  if (!needle) return [];
+  return ingredients
+    .map((ingredient) => ({
+      ingredient,
+      matchStart: ingredient.name.toLowerCase().indexOf(needle),
+      matchLength: needle.length,
+    }))
+    .filter((m) => m.matchStart >= 0)
+    .sort(
+      (a, b) =>
+        Number(a.matchStart !== 0) - Number(b.matchStart !== 0) ||
+        a.ingredient.name.localeCompare(b.ingredient.name, undefined, { sensitivity: 'base' }),
+    );
+}
+
+// The database keeps no order for units or kinds, so it is decided here:
+// seeded rows in the order of the Id constants (small to large), anything
+// added later after them, alphabetical.
+const KIND_ORDER: readonly string[] = Object.values(UnitKindId);
+const UNIT_ORDER: readonly string[] = Object.values(UnitId);
+const rank = (order: readonly string[], id: string) => {
+  const i = order.indexOf(id);
+  return i === -1 ? order.length : i;
+};
+
+export type UnitGroup = { kind: UnitKind; units: Unit[] };
+
+/** Units grouped by kind for a unit picker. Kinds with no units are left out. */
+export function groupUnitsByKind(units: Unit[], unitKinds: UnitKind[]): UnitGroup[] {
+  return [...unitKinds]
+    .sort((a, b) => rank(KIND_ORDER, a.id) - rank(KIND_ORDER, b.id) || a.name.localeCompare(b.name))
+    .map((kind) => ({
+      kind,
+      units: units
+        .filter((u) => u.unitKindId === kind.id)
+        .sort((a, b) => rank(UNIT_ORDER, a.id) - rank(UNIT_ORDER, b.id) || a.name.localeCompare(b.name)),
+    }))
+    .filter((g) => g.units.length > 0);
+}
+
 export function createRecipeService(repo: RecipeRepository) {
   return {
     listRecipes: () => repo.listRecipes(),
@@ -137,6 +194,16 @@ export function createRecipeService(repo: RecipeRepository) {
       const built = buildRecipeInput(form);
       if (!built.ok) return { status: 'invalid', errors: built.errors };
       return { status: 'saved', id: await repo.saveRecipe(built.input, id) };
+    },
+
+    /**
+     * Adds an ingredient to the catalog. The name is required; a name already
+     * in the catalog is allowed and creates a second ingredient.
+     */
+    async addIngredient(name: string, defaultUnitId: string | null): Promise<AddIngredientResult> {
+      const clean = tidy(name);
+      if (!clean) return { status: 'invalid', error: 'Enter a name' };
+      return { status: 'saved', ingredient: await repo.createIngredient(clean, defaultUnitId) };
     },
   };
 }

@@ -20,12 +20,14 @@ type Props = {
    * content scrolls over it.
    */
   hero?: ReactNode;
+  /** Pinned under the header row, e.g. a search field that stays while the list scrolls. */
+  subheader?: ReactNode;
   children: ReactNode;
 };
 
 // Page with a header row pinned to the top (optional back arrow, title,
 // optional trailing element) and the content scrolling underneath it.
-export function Screen({ title, back, trailing, hero, children }: Props) {
+export function Screen({ title, back, trailing, hero, subheader, children }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const hasHero = hero !== undefined;
@@ -55,11 +57,9 @@ export function Screen({ title, back, trailing, hero, children }: Props) {
     <View
       onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing.sm,
+        gap: spacing.md,
         paddingTop: insets.top + spacing.xl,
-        paddingBottom: spacing.sm,
+        paddingBottom: subheader === undefined ? spacing.sm : spacing.md,
         paddingHorizontal: spacing.lg,
         // Over a hero the header has no fill while any of it shows (a partly
         // filled bar over a photo looks like a band). Once it has faded the
@@ -71,30 +71,33 @@ export function Screen({ title, back, trailing, hero, children }: Props) {
         ...(hasHero && { position: "absolute", top: 0, left: 0, right: 0 }),
       }}
     >
-      {!!back && (
-        <Pressable
-          onPress={goBack}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          android_ripple={{ color: colors.neutral.ripple.onLight }}
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: radius.pill,
-            overflow: "hidden",
-            alignItems: "center",
-            justifyContent: "center",
-            // Pull the arrow's left edge into line with the content below.
-            marginLeft: -spacing.sm,
-          }}
-        >
-          <ArrowLeft size={24} color={colors.neutral.text.primary} strokeWidth={1.75} />
-        </Pressable>
-      )}
-      <View style={{ flex: 1 }}>
-        {!!title && <AppText variant="screenTitle">{title}</AppText>}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+        {!!back && (
+          <Pressable
+            onPress={goBack}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            android_ripple={{ color: colors.neutral.ripple.onLight }}
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: radius.pill,
+              overflow: "hidden",
+              alignItems: "center",
+              justifyContent: "center",
+              // Pull the arrow's left edge into line with the content below.
+              marginLeft: -spacing.sm,
+            }}
+          >
+            <ArrowLeft size={24} color={colors.neutral.text.primary} strokeWidth={1.75} />
+          </Pressable>
+        )}
+        <View style={{ flex: 1 }}>
+          {!!title && <AppText variant="screenTitle">{title}</AppText>}
+        </View>
+        {trailing}
       </View>
-      {trailing}
+      {subheader}
     </View>
   );
 

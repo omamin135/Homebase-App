@@ -4,7 +4,7 @@ import { moduleTheme, radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import type { RecipeFormValues } from '../../types';
 import { RemoveButton } from './RemoveButton';
-import { TextField } from './TextField';
+import { TextField } from '../../components/TextField';
 
 const theme = moduleTheme('recipe');
 

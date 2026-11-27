@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
-import { colors, moduleTheme, radius, spacing, typography } from '../../../../core/theme';
-import { AppText } from '../../../../core/ui/components/AppText';
+import { colors, moduleTheme, radius, spacing, typography } from '../../../core/theme';
+import { AppText } from '../../../core/ui/components/AppText';
 
 const theme = moduleTheme('recipe');
 

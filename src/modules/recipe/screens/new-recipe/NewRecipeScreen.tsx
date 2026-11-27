@@ -17,7 +17,7 @@ import { IngredientRow, type ViewRef } from './IngredientRow';
 import { IngredientSuggestions } from './IngredientSuggestions';
 import { recipeFormResolver } from './recipeFormResolver';
 import { StepRow } from './StepRow';
-import { TextField } from './TextField';
+import { TextField } from '../../components/TextField';
 import { UnitSheet } from './UnitSheet';
 
 const theme = moduleTheme('recipe');

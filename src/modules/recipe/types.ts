@@ -77,6 +77,10 @@ export type RecipeFormErrors = {
   ingredients: { ingredientName?: string; quantity?: string }[];
 };
 
+export type AddIngredientResult =
+  | { status: 'saved'; ingredient: Ingredient }
+  | { status: 'invalid'; error: string };
+
 export type SaveRecipeResult =
   | { status: 'saved'; id: string }
   | { status: 'invalid'; errors: RecipeFormErrors };

@@ -7,7 +7,7 @@ import { AppText } from '../../../../core/ui/components/AppText';
 import { findIngredientByName } from '../../service';
 import type { Ingredient, RecipeFormValues, Unit } from '../../types';
 import { RemoveButton } from './RemoveButton';
-import { TextField } from './TextField';
+import { TextField } from '../../components/TextField';
 
 export type ViewRef = ComponentRef<typeof View>;
 
