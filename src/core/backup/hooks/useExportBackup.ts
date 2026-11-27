@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { sqliteBackupRepository } from './repository';
-import { createBackupService } from './service';
+import { sqliteBackupRepository } from '../repository';
+import { createBackupService } from '../service';
 
 const backupService = createBackupService(sqliteBackupRepository);
 

@@ -1,3 +1,14 @@
+import { asc, desc, eq, sql } from 'drizzle-orm';
+import { db } from '../../core/db/client';
+import { newRowBase, nowIso } from '../../core/db/ids';
+import {
+  recipeIngredient,
+  recipeRecipe,
+  recipeRecipeIngredient,
+  recipeStep,
+  recipeUnit,
+  recipeUnitKind,
+} from './schema';
 import type {
   Ingredient,
   Recipe,
@@ -8,7 +19,7 @@ import type {
 } from './types';
 
 // The swap point: services and hooks depend on this interface, never on SQLite.
-// The SQLite implementation is added in this file; an HTTP one could replace it.
+// The SQLite implementation is below; an HTTP one could replace it.
 export interface RecipeRepository {
   /** All recipes, newest first. */
   listRecipes(): Promise<RecipeSummary[]>;
@@ -35,3 +46,177 @@ export interface RecipeRepository {
   /** The seeded unit kinds (Weight, Volume, Count), e.g. to group the unit picker. */
   listUnitKinds(): Promise<UnitKind[]>;
 }
+
+const toUnit = (row: typeof recipeUnit.$inferSelect): Unit => ({
+  id: row.id,
+  name: row.name,
+  abbreviation: row.abbreviation,
+  unitKindId: row.unitKindId,
+});
+
+const toIngredient = (row: typeof recipeIngredient.$inferSelect): Ingredient => ({
+  id: row.id,
+  name: row.name,
+  defaultUnitId: row.defaultUnitId,
+});
+
+const catalogKey = (name: string) => name.trim().toLowerCase();
+
+export const sqliteRecipeRepository: RecipeRepository = {
+  async listRecipes() {
+    return db
+      .select({
+        id: recipeRecipe.id,
+        name: recipeRecipe.name,
+        description: recipeRecipe.description,
+        servings: recipeRecipe.servings,
+      })
+      .from(recipeRecipe)
+      .orderBy(desc(recipeRecipe.createDate));
+  },
+
+  async getRecipe(id) {
+    const [recipe] = await db
+      .select({
+        id: recipeRecipe.id,
+        name: recipeRecipe.name,
+        description: recipeRecipe.description,
+        servings: recipeRecipe.servings,
+      })
+      .from(recipeRecipe)
+      .where(eq(recipeRecipe.id, id));
+    if (!recipe) return null;
+
+    const lineRows = await db
+      .select({
+        line: recipeRecipeIngredient,
+        ingredient: recipeIngredient,
+        unit: recipeUnit,
+      })
+      .from(recipeRecipeIngredient)
+      .innerJoin(recipeIngredient, eq(recipeRecipeIngredient.ingredientId, recipeIngredient.id))
+      .leftJoin(recipeUnit, eq(recipeRecipeIngredient.unitId, recipeUnit.id))
+      .where(eq(recipeRecipeIngredient.recipeId, id));
+
+    const stepRows = await db
+      .select({ id: recipeStep.id, text: recipeStep.text })
+      .from(recipeStep)
+      .where(eq(recipeStep.recipeId, id))
+      .orderBy(asc(recipeStep.sortOrder));
+
+    return {
+      ...recipe,
+      ingredients: lineRows.map((r) => ({
+        id: r.line.id,
+        ingredient: toIngredient(r.ingredient),
+        unit: r.unit && toUnit(r.unit),
+        quantity: r.line.quantity,
+        note: r.line.note,
+      })),
+      steps: stepRows,
+    };
+  },
+
+  async saveRecipe(input, id) {
+    return db.transaction(async (tx) => {
+      const name = input.name.trim();
+      if (!name) throw new Error('A recipe needs a name');
+
+      // 1. The recipe row: insert, or update and clear its lines and steps.
+      let recipeId: string;
+      if (id === undefined) {
+        const base = newRowBase();
+        await tx.insert(recipeRecipe).values({
+          ...base,
+          name,
+          description: input.description,
+          servings: input.servings,
+        });
+        recipeId = base.id;
+      } else {
+        const updated = await tx
+          .update(recipeRecipe)
+          .set({
+            name,
+            description: input.description,
+            servings: input.servings,
+            modifiedDate: nowIso(),
+          })
+          .where(eq(recipeRecipe.id, id))
+          .returning({ id: recipeRecipe.id });
+        if (updated.length === 0) throw new Error('Recipe not found');
+        recipeId = id;
+        await tx.delete(recipeRecipeIngredient).where(eq(recipeRecipeIngredient.recipeId, id));
+        await tx.delete(recipeStep).where(eq(recipeStep.recipeId, id));
+      }
+
+      // 2. Ingredient lines. Look names up in the catalog (matched in JS so the
+      // case-insensitive match handles non-ASCII letters too) and create the
+      // missing ones, remembering them so a name used twice is created once.
+      const catalog = new Map<string, string>();
+      const existing = await tx
+        .select({ id: recipeIngredient.id, name: recipeIngredient.name })
+        .from(recipeIngredient)
+        .orderBy(desc(recipeIngredient.createDate)); // oldest wins on a duplicate name
+      for (const row of existing) catalog.set(catalogKey(row.name), row.id);
+
+      const lineValues: (typeof recipeRecipeIngredient.$inferInsert)[] = [];
+      for (const line of input.ingredients) {
+        const ingredientName = line.ingredientName.trim();
+        if (!ingredientName) throw new Error('Every ingredient needs a name');
+
+        const key = catalogKey(ingredientName);
+        let ingredientId = catalog.get(key);
+        if (ingredientId === undefined) {
+          const base = newRowBase();
+          await tx.insert(recipeIngredient).values({
+            ...base,
+            name: ingredientName,
+            defaultUnitId: line.unitId,
+          });
+          ingredientId = base.id;
+          catalog.set(key, ingredientId);
+        }
+
+        lineValues.push({
+          ...newRowBase(),
+          recipeId,
+          ingredientId,
+          unitId: line.unitId,
+          quantity: line.quantity,
+          note: line.note.trim(),
+        });
+      }
+      if (lineValues.length > 0) await tx.insert(recipeRecipeIngredient).values(lineValues);
+
+      // 3. Steps, in the order given.
+      const stepValues = input.steps.map((text, index) => ({
+        ...newRowBase(),
+        recipeId,
+        sortOrder: index,
+        text: text.trim(),
+      }));
+      if (stepValues.length > 0) await tx.insert(recipeStep).values(stepValues);
+
+      return recipeId;
+    });
+  },
+
+  async listIngredients() {
+    const rows = await db
+      .select()
+      .from(recipeIngredient)
+      .orderBy(sql`${recipeIngredient.name} collate nocase`);
+    return rows.map(toIngredient);
+  },
+
+  async listUnits() {
+    const rows = await db.select().from(recipeUnit);
+    return rows.map(toUnit);
+  },
+
+  async listUnitKinds() {
+    const rows = await db.select().from(recipeUnitKind);
+    return rows.map((r) => ({ id: r.id, name: r.name }));
+  },
+};

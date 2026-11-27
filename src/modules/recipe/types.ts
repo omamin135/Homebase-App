@@ -50,7 +50,37 @@ export type Recipe = RecipeSummary & {
   steps: RecipeStep[];
 };
 
-// What the recipe form submits. Ingredients are referenced by name: any name
+// Raw values of the recipe form: everything the user types stays a string until
+// the service validates it and builds a RecipeInput.
+export type RecipeIngredientFormValues = {
+  ingredientName: string;
+  unitId: string | null;
+  /** As typed: "2", "1.5", "1 1/2", "½". Empty means no amount. */
+  quantity: string;
+  note: string;
+};
+
+export type RecipeFormValues = {
+  name: string;
+  description: string;
+  servings: string;
+  ingredients: RecipeIngredientFormValues[];
+  steps: string[];
+};
+
+// Inline field errors. `ingredients` has one entry per form row, same order
+// (an empty object when that row is fine).
+export type RecipeFormErrors = {
+  name?: string;
+  servings?: string;
+  ingredients: { ingredientName?: string; quantity?: string }[];
+};
+
+export type SaveRecipeResult =
+  | { status: 'saved'; id: string }
+  | { status: 'invalid'; errors: RecipeFormErrors };
+
+// What the repository saves. Ingredients are referenced by name: any name
 // not yet in the catalog is created when the recipe is saved.
 export type RecipeIngredientInput = {
   ingredientName: string;

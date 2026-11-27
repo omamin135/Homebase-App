@@ -1,4 +1,4 @@
-import { useExportBackup } from '../../backup/hooks';
+import { useExportBackup } from '../../backup/hooks/useExportBackup';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
