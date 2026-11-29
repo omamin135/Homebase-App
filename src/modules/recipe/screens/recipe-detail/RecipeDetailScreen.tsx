@@ -1,6 +1,7 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import Pencil from 'lucide-react-native/icons/pencil';
 import Users from 'lucide-react-native/icons/users';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { colors, moduleTheme, radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Card } from '../../../../core/ui/components/Card';
@@ -9,6 +10,7 @@ import { RecipeIcon } from '../../components/RecipeIcon';
 import { useRecipe } from '../../hooks/useRecipe';
 import { formatQuantity } from '../../quantity';
 import type { Recipe, RecipeIngredientLine } from '../../types';
+import type { RecipeSection } from '../recipe-form/RecipeFormScreen';
 import { CheckRow } from './CheckRow';
 import { useChecklist } from './checklist';
 import { RecipeHero } from './RecipeHero';
@@ -24,7 +26,10 @@ const amount = (line: RecipeIngredientLine) =>
 // One recipe: details, then ingredients and steps as checklists to tick off while cooking.
 export function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const { data: recipe, loading, error } = useRecipe(id);
+  const edit = (section: RecipeSection) =>
+    router.push({ pathname: '/recipe/[id]/edit', params: { id, section } });
 
   if (!recipe) {
     return (
@@ -47,21 +52,30 @@ export function RecipeDetailScreen() {
   return (
     <Screen title={recipe.name} back trailing={<RecipeIcon />} hero={<RecipeHero />}>
       {!!error && <AppText tone="danger">Could not refresh the recipe. {error}</AppText>}
-      <DetailsCard recipe={recipe} />
-      {recipe.ingredients.length > 0 && <IngredientsCard lines={recipe.ingredients} />}
-      {recipe.steps.length > 0 && <StepsCard steps={recipe.steps} />}
+      <DetailsCard recipe={recipe} onEdit={() => edit('details')} />
+      <IngredientsCard lines={recipe.ingredients} onEdit={() => edit('ingredients')} />
+      <StepsCard steps={recipe.steps} onEdit={() => edit('steps')} />
     </Screen>
   );
 }
 
-function DetailsCard({ recipe }: { recipe: Recipe }) {
+// An empty section still shows, so its edit button is there to fill it in.
+function EmptyNote({ children }: { children: string }) {
+  return (
+    <AppText variant="supporting" tone="secondary">
+      {children}
+    </AppText>
+  );
+}
+
+function DetailsCard({ recipe, onEdit }: { recipe: Recipe; onEdit: () => void }) {
   const hasServings = recipe.servings !== null;
   const hasDescription = recipe.description !== '';
-  if (!hasServings && !hasDescription) return null;
 
   return (
     <Card>
-      <AppText variant="sectionHeading">Details</AppText>
+      <CardHeading title="Details" onEdit={onEdit} />
+      {!hasServings && !hasDescription && <EmptyNote>No servings or description yet.</EmptyNote>}
       {!!hasServings && (
         <View
           style={{
@@ -86,25 +100,44 @@ function DetailsCard({ recipe }: { recipe: Recipe }) {
   );
 }
 
-function CardHeading({ title, done, total }: { title: string; done: number; total: number }) {
+// Section heading with its edit button: pencil, module primary, 44dp target.
+function CardHeading({ title, onEdit }: { title: string; onEdit: () => void }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <AppText variant="sectionHeading">{title}</AppText>
-      <AppText variant="supporting" tone="secondary">
-        {done} of {total}
-      </AppText>
+      <Pressable
+        onPress={onEdit}
+        accessibilityRole="button"
+        accessibilityLabel={`Edit ${title.toLowerCase()}`}
+        android_ripple={{ color: colors.neutral.ripple.onLight }}
+        style={{
+          width: 44,
+          height: 44,
+          // The target overlaps the card padding so the heading row keeps its height
+          // and the icon lines up with the card's right edge.
+          marginVertical: -12,
+          marginRight: -12,
+          borderRadius: radius.pill,
+          overflow: 'hidden',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Pencil size={20} color={theme.primary} strokeWidth={1.75} />
+      </Pressable>
     </View>
   );
 }
 
-function IngredientsCard({ lines }: { lines: RecipeIngredientLine[] }) {
+function IngredientsCard({ lines, onEdit }: { lines: RecipeIngredientLine[]; onEdit: () => void }) {
   const { checked, toggle } = useChecklist();
 
   return (
     <Card style={{ gap: 0 }}>
       <View style={{ marginBottom: spacing.sm }}>
-        <CardHeading title="Ingredients" done={checked.size} total={lines.length} />
+        <CardHeading title="Ingredients" onEdit={onEdit} />
       </View>
+      {lines.length === 0 && <EmptyNote>No ingredients yet.</EmptyNote>}
       {lines.map((line) => {
         const isChecked = checked.has(line.id);
         const tone = isChecked ? 'secondary' : 'primary';
@@ -146,12 +179,13 @@ function IngredientsCard({ lines }: { lines: RecipeIngredientLine[] }) {
   );
 }
 
-function StepsCard({ steps }: { steps: Recipe['steps'] }) {
+function StepsCard({ steps, onEdit }: { steps: Recipe['steps']; onEdit: () => void }) {
   const { checked, toggle } = useChecklist();
 
   return (
     <Card style={{ gap: spacing.lg }}>
-      <CardHeading title="Steps" done={checked.size} total={steps.length} />
+      <CardHeading title="Steps" onEdit={onEdit} />
+      {steps.length === 0 && <EmptyNote>No steps yet.</EmptyNote>}
       {steps.map((step, i) => {
         const isChecked = checked.has(step.id);
         return (
