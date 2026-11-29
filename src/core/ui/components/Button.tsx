@@ -36,8 +36,9 @@ export function Button({
           paddingHorizontal: spacing.xl,
           borderRadius: radius.pill,
           backgroundColor: filled ? color : colors.neutral.surface.primary,
-          borderWidth: filled ? 0 : 1,
-          borderColor: colors.neutral.border.subtle,
+          // Both variants have a 1dp border, so they are the same height side by side.
+          borderWidth: 1,
+          borderColor: filled ? color : colors.neutral.border.subtle,
           opacity: disabled ? 0.5 : 1,
         },
         typeof style === 'function' ? style(state) : style,

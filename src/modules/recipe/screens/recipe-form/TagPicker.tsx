@@ -1,10 +1,10 @@
-import Check from 'lucide-react-native/icons/check';
 import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { colors, moduleTheme, radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Button } from '../../../../core/ui/components/Button';
+import { TagChip } from '../../components/TagChip';
 import { TextField } from '../../components/TextField';
 import { sameTagName } from '../../service';
 import type { Tag } from '../../types';
@@ -59,34 +59,14 @@ export function TagPicker({ tags, value, onChange }: Props) {
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-        {names.map((name) => {
-          const selected = isSelected(name);
-          return (
-            <Pressable
-              key={name.toLowerCase()}
-              onPress={() => toggle(name)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: selected }}
-              accessibilityLabel={name}
-              android_ripple={{ color: colors.neutral.ripple.onLight }}
-              style={{
-                height: 36,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-                paddingHorizontal: 14,
-                borderRadius: radius.pill,
-                overflow: 'hidden',
-                borderWidth: selected ? 2 : 1,
-                borderColor: selected ? theme.primary : colors.neutral.border.subtle,
-                backgroundColor: selected ? theme.container : colors.neutral.surface.primary,
-              }}
-            >
-              {!!selected && <Check size={14} color={theme.primary} strokeWidth={2.5} />}
-              <AppText style={{ fontWeight: '500' }}>{name}</AppText>
-            </Pressable>
-          );
-        })}
+        {names.map((name) => (
+          <TagChip
+            key={name.toLowerCase()}
+            name={name}
+            selected={isSelected(name)}
+            onPress={() => toggle(name)}
+          />
+        ))}
 
         {!adding && (
           <Pressable

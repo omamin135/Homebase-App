@@ -79,3 +79,25 @@ export const recipeRecipeTag = baseTable(
     index('Recipe_RecipeTag_TagId_idx').on(t.tagId),
   ],
 );
+
+// A saved tag filter: the folder shows recipes that have all of its tags.
+export const recipeFolder = baseTable('Recipe_Folder', {
+  name: text('Name').notNull(),
+});
+
+// Which tags a folder filters on. Deleting a folder or a tag removes its links.
+export const recipeFolderTag = baseTable(
+  'Recipe_FolderTag',
+  {
+    folderId: text('FolderId')
+      .notNull()
+      .references(() => recipeFolder.id, { onDelete: 'cascade' }),
+    tagId: text('TagId')
+      .notNull()
+      .references(() => recipeTag.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    uniqueIndex('Recipe_FolderTag_FolderId_TagId_idx').on(t.folderId, t.tagId),
+    index('Recipe_FolderTag_TagId_idx').on(t.tagId),
+  ],
+);

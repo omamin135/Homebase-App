@@ -2,6 +2,8 @@ import { asc, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../../core/db/client';
 import { newRowBase, nowIso } from '../../core/db/ids';
 import {
+  recipeFolder,
+  recipeFolderTag,
   recipeIngredient,
   recipeRecipe,
   recipeRecipeIngredient,
@@ -12,6 +14,8 @@ import {
   recipeUnitKind,
 } from './schema';
 import type {
+  Folder,
+  FolderInput,
   Ingredient,
   Recipe,
   RecipeInput,
@@ -24,7 +28,7 @@ import type {
 // The swap point: services and hooks depend on this interface, never on SQLite.
 // The SQLite implementation is below; an HTTP one could replace it.
 export interface RecipeRepository {
-  /** All recipes, newest first. */
+  /** All recipes with their tags (alphabetical), newest first. */
   listRecipes(): Promise<RecipeSummary[]>;
 
   /** One recipe with its ingredient lines, steps (in step order) and tags (alphabetical), or null. */
@@ -61,6 +65,18 @@ export interface RecipeRepository {
 
   /** All tags, alphabetical. For the tag picker. */
   listTags(): Promise<Tag[]>;
+
+  /** All folders with their tag Ids, alphabetical by name. */
+  listFolders(): Promise<Folder[]>;
+
+  /**
+   * Creates (no `id`) or replaces (`id`) a folder and its tags, in one transaction.
+   * Tag Ids must exist. Returns the folder Id. Throws if `id` does not exist.
+   */
+  saveFolder(input: FolderInput, id?: string): Promise<string>;
+
+  /** Deletes a folder and its tag links. Recipes and tags are kept. Throws if it does not exist. */
+  deleteFolder(id: string): Promise<void>;
 }
 
 const toUnit = (row: typeof recipeUnit.$inferSelect): Unit => ({
@@ -80,7 +96,7 @@ const catalogKey = (name: string) => name.trim().toLowerCase();
 
 export const sqliteRecipeRepository: RecipeRepository = {
   async listRecipes() {
-    return db
+    const recipes = await db
       .select({
         id: recipeRecipe.id,
         name: recipeRecipe.name,
@@ -89,6 +105,21 @@ export const sqliteRecipeRepository: RecipeRepository = {
       })
       .from(recipeRecipe)
       .orderBy(desc(recipeRecipe.createDate));
+
+    // Every recipe's tags in one query, grouped here.
+    const tagRows = await db
+      .select({ recipeId: recipeRecipeTag.recipeId, id: recipeTag.id, name: recipeTag.name })
+      .from(recipeRecipeTag)
+      .innerJoin(recipeTag, eq(recipeRecipeTag.tagId, recipeTag.id))
+      .orderBy(sql`${recipeTag.name} collate nocase`);
+    const tagsByRecipe = new Map<string, Tag[]>();
+    for (const row of tagRows) {
+      const tags = tagsByRecipe.get(row.recipeId) ?? [];
+      tags.push({ id: row.id, name: row.name });
+      tagsByRecipe.set(row.recipeId, tags);
+    }
+
+    return recipes.map((r) => ({ ...r, tags: tagsByRecipe.get(r.id) ?? [] }));
   },
 
   async getRecipe(id) {
@@ -287,6 +318,59 @@ export const sqliteRecipeRepository: RecipeRepository = {
       .select({ id: recipeTag.id, name: recipeTag.name })
       .from(recipeTag)
       .orderBy(sql`${recipeTag.name} collate nocase`);
+  },
+
+  async listFolders() {
+    const folders = await db
+      .select({ id: recipeFolder.id, name: recipeFolder.name })
+      .from(recipeFolder)
+      .orderBy(sql`${recipeFolder.name} collate nocase`);
+    const links = await db
+      .select({ folderId: recipeFolderTag.folderId, tagId: recipeFolderTag.tagId })
+      .from(recipeFolderTag);
+    return folders.map((f) => ({
+      ...f,
+      tagIds: links.filter((l) => l.folderId === f.id).map((l) => l.tagId),
+    }));
+  },
+
+  async saveFolder(input, id) {
+    return db.transaction(async (tx) => {
+      const name = input.name.trim();
+      if (!name) throw new Error('A folder needs a name');
+      const tagIds = [...new Set(input.tagIds)];
+      if (tagIds.length === 0) throw new Error('A folder needs at least one tag');
+
+      let folderId: string;
+      if (id === undefined) {
+        const base = newRowBase();
+        await tx.insert(recipeFolder).values({ ...base, name });
+        folderId = base.id;
+      } else {
+        const updated = await tx
+          .update(recipeFolder)
+          .set({ name, modifiedDate: nowIso() })
+          .where(eq(recipeFolder.id, id))
+          .returning({ id: recipeFolder.id });
+        if (updated.length === 0) throw new Error('Folder not found');
+        folderId = id;
+        await tx.delete(recipeFolderTag).where(eq(recipeFolderTag.folderId, id));
+      }
+
+      await tx
+        .insert(recipeFolderTag)
+        .values(tagIds.map((tagId) => ({ ...newRowBase(), folderId, tagId })));
+      return folderId;
+    });
+  },
+
+  async deleteFolder(id) {
+    // Its tag links cascade; recipes and tags are untouched.
+    const deleted = await db
+      .delete(recipeFolder)
+      .where(eq(recipeFolder.id, id))
+      .returning({ id: recipeFolder.id });
+    if (deleted.length === 0) throw new Error('Folder not found');
   },
 
   async listUnitKinds() {

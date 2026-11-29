@@ -1,3 +1,3 @@
-import { RecipeScreen } from '../../src/modules/recipe/screens/RecipeScreen';
+import { RecipeListScreen } from '../../src/modules/recipe/screens/recipe-list/RecipeListScreen';
 
-export default RecipeScreen;
+export default RecipeListScreen;

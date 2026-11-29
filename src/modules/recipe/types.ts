@@ -30,7 +30,31 @@ export type RecipeSummary = {
   name: string;
   description: string;
   servings: number | null;
+  /** Alphabetical. */
+  tags: Tag[];
 };
+
+/** A saved tag filter: shows the recipes that have all of its tags. */
+export type Folder = {
+  id: string;
+  name: string;
+  /** At least one. */
+  tagIds: string[];
+};
+
+export type FolderInput = {
+  name: string;
+  tagIds: string[];
+};
+
+export type FolderFormErrors = {
+  name?: string;
+  tags?: string;
+};
+
+export type SaveFolderResult =
+  | { status: 'saved'; id: string }
+  | { status: 'invalid'; errors: FolderFormErrors };
 
 export type RecipeIngredientLine = {
   id: string;
@@ -53,8 +77,6 @@ export type Recipe = RecipeSummary & {
   ingredients: RecipeIngredientLine[];
   /** In display order. */
   steps: RecipeStep[];
-  /** Alphabetical. */
-  tags: Tag[];
 };
 
 // Raw values of the recipe form: everything the user types stays a string until

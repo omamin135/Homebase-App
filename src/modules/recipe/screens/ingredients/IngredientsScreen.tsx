@@ -11,7 +11,7 @@ import { useRecipeLookups } from '../../hooks/useRecipeLookups';
 import { findIngredientByName, searchIngredients } from '../../service';
 import type { Ingredient } from '../../types';
 import { AddIngredientSheet } from './AddIngredientSheet';
-import { SearchField } from './SearchField';
+import { SearchField } from '../../components/SearchField';
 
 const theme = moduleTheme('recipe');
 

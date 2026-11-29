@@ -3,12 +3,17 @@ import { formatQuantity, parseQuantity } from './quantity';
 import type { RecipeRepository } from './repository';
 import type {
   AddIngredientResult,
+  Folder,
+  FolderFormErrors,
+  FolderInput,
   Ingredient,
   Recipe,
   RecipeFormErrors,
   RecipeFormValues,
   RecipeInput,
   RecipeIngredientInput,
+  RecipeSummary,
+  SaveFolderResult,
   SaveRecipeResult,
   Unit,
   UnitKind,
@@ -195,6 +200,50 @@ export function groupUnitsByKind(units: Unit[], unitKinds: UnitKind[]): UnitGrou
     .filter((g) => g.units.length > 0);
 }
 
+/**
+ * Recipes that have every tag in `tagIds` and whose name contains `query`
+ * (trimmed, case-insensitive). No tags and an empty query match everything.
+ * Keeps the given order.
+ */
+export function filterRecipes(
+  recipes: RecipeSummary[],
+  tagIds: readonly string[],
+  query = '',
+): RecipeSummary[] {
+  const needle = tidy(query).toLowerCase();
+  return recipes.filter(
+    (r) =>
+      tagIds.every((id) => r.tags.some((t) => t.id === id)) &&
+      (needle === '' || r.name.toLowerCase().includes(needle)),
+  );
+}
+
+/** The folder whose tags are exactly `tagIds` (any order), if there is one. */
+export function findFolderWithTags(folders: Folder[], tagIds: readonly string[]): Folder | undefined {
+  if (tagIds.length === 0) return undefined;
+  return folders.find(
+    (f) => f.tagIds.length === tagIds.length && f.tagIds.every((id) => tagIds.includes(id)),
+  );
+}
+
+/** "1 recipe" or "3 recipes". */
+export const recipeCount = (n: number) => (n === 1 ? '1 recipe' : `${n} recipes`);
+
+export type BuildFolderInputResult =
+  | { ok: true; input: FolderInput }
+  | { ok: false; errors: FolderFormErrors };
+
+/** A folder needs a name and at least one tag. */
+export function buildFolderInput(name: string, tagIds: readonly string[]): BuildFolderInputResult {
+  const errors: FolderFormErrors = {};
+  const clean = tidy(name);
+  if (!clean) errors.name = 'Enter a name';
+  const unique = [...new Set(tagIds)];
+  if (unique.length === 0) errors.tags = 'Pick at least one tag';
+  if (errors.name || errors.tags) return { ok: false, errors };
+  return { ok: true, input: { name: clean, tagIds: unique } };
+}
+
 export function createRecipeService(repo: RecipeRepository) {
   return {
     listRecipes: () => repo.listRecipes(),
@@ -205,6 +254,16 @@ export function createRecipeService(repo: RecipeRepository) {
     listUnits: () => repo.listUnits(),
     listUnitKinds: () => repo.listUnitKinds(),
     listTags: () => repo.listTags(),
+    listFolders: () => repo.listFolders(),
+    /** Deletes the folder only; its recipes and tags stay. */
+    deleteFolder: (id: string) => repo.deleteFolder(id),
+
+    /** Validates, then creates (no `id`) or replaces (`id`) the folder. */
+    async saveFolder(name: string, tagIds: readonly string[], id?: string): Promise<SaveFolderResult> {
+      const built = buildFolderInput(name, tagIds);
+      if (!built.ok) return { status: 'invalid', errors: built.errors };
+      return { status: 'saved', id: await repo.saveFolder(built.input, id) };
+    },
 
     /** Saved recipe as form values for editing, or null if it no longer exists. */
     async getRecipeForm(id: string): Promise<RecipeFormValues | null> {
