@@ -1,4 +1,4 @@
-import { index, integer, real, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { baseTable } from '../../core/db/base-columns';
 
 export const recipeRecipe = baseTable('Recipe_Recipe', {
@@ -55,4 +55,27 @@ export const recipeStep = baseTable(
     text: text('Text').notNull(),
   },
   (t) => [index('Recipe_Step_RecipeId_idx').on(t.recipeId)],
+);
+
+// Tags for grouping recipes (Dinner, Quick, ...). Starter tags are seeded; the
+// user can add more. Saving a recipe creates any tag name not in the table yet.
+export const recipeTag = baseTable('Recipe_Tag', {
+  name: text('Name').notNull(),
+});
+
+// Which tags a recipe has. Deleting a recipe or a tag removes its links.
+export const recipeRecipeTag = baseTable(
+  'Recipe_RecipeTag',
+  {
+    recipeId: text('RecipeId')
+      .notNull()
+      .references(() => recipeRecipe.id, { onDelete: 'cascade' }),
+    tagId: text('TagId')
+      .notNull()
+      .references(() => recipeTag.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    uniqueIndex('Recipe_RecipeTag_RecipeId_TagId_idx').on(t.recipeId, t.tagId),
+    index('Recipe_RecipeTag_TagId_idx').on(t.tagId),
+  ],
 );

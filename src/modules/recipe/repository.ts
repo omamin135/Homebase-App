@@ -5,7 +5,9 @@ import {
   recipeIngredient,
   recipeRecipe,
   recipeRecipeIngredient,
+  recipeRecipeTag,
   recipeStep,
+  recipeTag,
   recipeUnit,
   recipeUnitKind,
 } from './schema';
@@ -14,6 +16,7 @@ import type {
   Recipe,
   RecipeInput,
   RecipeSummary,
+  Tag,
   Unit,
   UnitKind,
 } from './types';
@@ -24,21 +27,22 @@ export interface RecipeRepository {
   /** All recipes, newest first. */
   listRecipes(): Promise<RecipeSummary[]>;
 
-  /** One recipe with its ingredient lines and steps (in step order), or null. */
+  /** One recipe with its ingredient lines, steps (in step order) and tags (alphabetical), or null. */
   getRecipe(id: string): Promise<Recipe | null>;
 
   /**
-   * Creates (no `id`) or replaces (`id`) a recipe with all its ingredient lines
-   * and steps, in one transaction. Ingredient names not yet in the catalog are
+   * Creates (no `id`) or replaces (`id`) a recipe with all its ingredient lines,
+   * steps and tags, in one transaction. Ingredient names not yet in the catalog are
    * created in the same transaction (matched by trimmed, case-insensitive name),
    * with `DefaultUnitId` set to the unit of the line that created them (null if
    * that line has no unit). An existing ingredient's default is never changed.
+   * Tag names are matched the same way, and missing tags are created.
    * Returns the recipe Id.
    */
   saveRecipe(input: RecipeInput, id?: string): Promise<string>;
 
   /**
-   * Permanently deletes a recipe with its ingredient lines and steps (they
+   * Permanently deletes a recipe with its ingredient lines, steps and tag links (they
    * cascade). Catalog ingredients are kept. Throws if the recipe does not exist.
    */
   deleteRecipe(id: string): Promise<void>;
@@ -54,6 +58,9 @@ export interface RecipeRepository {
 
   /** The seeded unit kinds (Weight, Volume, Count), e.g. to group the unit picker. */
   listUnitKinds(): Promise<UnitKind[]>;
+
+  /** All tags, alphabetical. For the tag picker. */
+  listTags(): Promise<Tag[]>;
 }
 
 const toUnit = (row: typeof recipeUnit.$inferSelect): Unit => ({
@@ -113,6 +120,13 @@ export const sqliteRecipeRepository: RecipeRepository = {
       .where(eq(recipeStep.recipeId, id))
       .orderBy(asc(recipeStep.sortOrder));
 
+    const tagRows = await db
+      .select({ id: recipeTag.id, name: recipeTag.name })
+      .from(recipeRecipeTag)
+      .innerJoin(recipeTag, eq(recipeRecipeTag.tagId, recipeTag.id))
+      .where(eq(recipeRecipeTag.recipeId, id))
+      .orderBy(sql`${recipeTag.name} collate nocase`);
+
     return {
       ...recipe,
       ingredients: lineRows.map((r) => ({
@@ -123,6 +137,7 @@ export const sqliteRecipeRepository: RecipeRepository = {
         note: r.line.note,
       })),
       steps: stepRows,
+      tags: tagRows,
     };
   },
 
@@ -131,7 +146,7 @@ export const sqliteRecipeRepository: RecipeRepository = {
       const name = input.name.trim();
       if (!name) throw new Error('A recipe needs a name');
 
-      // 1. The recipe row: insert, or update and clear its lines and steps.
+      // 1. The recipe row: insert, or update and clear its lines, steps and tags.
       let recipeId: string;
       if (id === undefined) {
         const base = newRowBase();
@@ -157,6 +172,7 @@ export const sqliteRecipeRepository: RecipeRepository = {
         recipeId = id;
         await tx.delete(recipeRecipeIngredient).where(eq(recipeRecipeIngredient.recipeId, id));
         await tx.delete(recipeStep).where(eq(recipeStep.recipeId, id));
+        await tx.delete(recipeRecipeTag).where(eq(recipeRecipeTag.recipeId, id));
       }
 
       // 2. Ingredient lines. Look names up in the catalog (matched in JS so the
@@ -207,6 +223,31 @@ export const sqliteRecipeRepository: RecipeRepository = {
       }));
       if (stepValues.length > 0) await tx.insert(recipeStep).values(stepValues);
 
+      // 4. Tags, by name, matched like ingredient names; missing tags are created.
+      const tagIds = new Map<string, string>();
+      const existingTags = await tx
+        .select({ id: recipeTag.id, name: recipeTag.name })
+        .from(recipeTag)
+        .orderBy(desc(recipeTag.createDate)); // oldest wins on a duplicate name
+      for (const row of existingTags) tagIds.set(catalogKey(row.name), row.id);
+
+      const linkedTagIds = new Set<string>();
+      for (const tagName of input.tags) {
+        const clean = tagName.trim();
+        if (!clean) continue;
+        const key = catalogKey(clean);
+        let tagId = tagIds.get(key);
+        if (tagId === undefined) {
+          const base = newRowBase();
+          await tx.insert(recipeTag).values({ ...base, name: clean });
+          tagId = base.id;
+          tagIds.set(key, tagId);
+        }
+        linkedTagIds.add(tagId);
+      }
+      const tagLinks = [...linkedTagIds].map((tagId) => ({ ...newRowBase(), recipeId, tagId }));
+      if (tagLinks.length > 0) await tx.insert(recipeRecipeTag).values(tagLinks);
+
       return recipeId;
     });
   },
@@ -239,6 +280,13 @@ export const sqliteRecipeRepository: RecipeRepository = {
   async listUnits() {
     const rows = await db.select().from(recipeUnit);
     return rows.map(toUnit);
+  },
+
+  async listTags() {
+    return db
+      .select({ id: recipeTag.id, name: recipeTag.name })
+      .from(recipeTag)
+      .orderBy(sql`${recipeTag.name} collate nocase`);
   },
 
   async listUnitKinds() {

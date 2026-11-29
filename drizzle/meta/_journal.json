@@ -22,6 +22,20 @@
       "when": 1795816822362,
       "tag": "0002_seed_recipe_ingredients",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795917300533,
+      "tag": "0003_add_recipe_tags",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795917319265,
+      "tag": "0004_seed_recipe_tags",
+      "breakpoints": true
     }
   ]
 }

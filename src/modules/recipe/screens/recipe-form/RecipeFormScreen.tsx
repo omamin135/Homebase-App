@@ -18,6 +18,7 @@ import { IngredientRow, type ViewRef } from './IngredientRow';
 import { IngredientSuggestions } from './IngredientSuggestions';
 import { recipeFormResolver } from './recipeFormResolver';
 import { StepRow } from './StepRow';
+import { TagPicker } from './TagPicker';
 import { UnitSheet } from './UnitSheet';
 
 const theme = moduleTheme('recipe');
@@ -99,6 +100,7 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
   const catalog = lookups.data?.ingredients ?? [];
   const units = lookups.data?.units ?? [];
   const unitKinds = lookups.data?.unitKinds ?? [];
+  const tags = lookups.data?.tags ?? [];
 
   const { save, saving } = useSaveRecipe();
   // Index of the ingredient row whose unit is being picked, or null when the sheet is closed.
@@ -190,6 +192,13 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
                     keyboardType="number-pad"
                     style={{ width: 160 }}
                   />
+                )}
+              />
+              <Controller
+                control={control}
+                name="tags"
+                render={({ field }) => (
+                  <TagPicker tags={tags} value={field.value} onChange={field.onChange} />
                 )}
               />
               <Controller

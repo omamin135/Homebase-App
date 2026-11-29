@@ -20,6 +20,11 @@ export type Ingredient = {
   defaultUnitId: string | null;
 };
 
+export type Tag = {
+  id: string;
+  name: string;
+};
+
 export type RecipeSummary = {
   id: string;
   name: string;
@@ -48,6 +53,8 @@ export type Recipe = RecipeSummary & {
   ingredients: RecipeIngredientLine[];
   /** In display order. */
   steps: RecipeStep[];
+  /** Alphabetical. */
+  tags: Tag[];
 };
 
 // Raw values of the recipe form: everything the user types stays a string until
@@ -67,6 +74,8 @@ export type RecipeFormValues = {
   ingredients: RecipeIngredientFormValues[];
   /** Objects rather than strings so react-hook-form's useFieldArray can track them. */
   steps: { text: string }[];
+  /** Selected tag names. A name not in the tag table yet is created on save. */
+  tags: string[];
 };
 
 // Inline field errors. `ingredients` has one entry per form row, same order
@@ -101,4 +110,6 @@ export type RecipeInput = {
   ingredients: RecipeIngredientInput[];
   /** Step text in display order. */
   steps: string[];
+  /** Tag names (trimmed, no duplicates). Names not in the tag table are created. */
+  tags: string[];
 };

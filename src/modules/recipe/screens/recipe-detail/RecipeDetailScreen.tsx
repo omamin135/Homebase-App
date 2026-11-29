@@ -130,12 +130,13 @@ function DetailsCard({
 }) {
   const hasServings = recipe.servings !== null;
   const hasDescription = recipe.description !== "";
+  const hasTags = recipe.tags.length > 0;
 
   return (
     <Card>
       <CardHeading title="Details" onEdit={onEdit} />
-      {!hasServings && !hasDescription && (
-        <EmptyNote>No servings or description yet.</EmptyNote>
+      {!hasServings && !hasDescription && !hasTags && (
+        <EmptyNote>No servings, tags or description yet.</EmptyNote>
       )}
       {!!hasServings && (
         <View
@@ -156,6 +157,26 @@ function DetailsCard({
               ? "1 serving"
               : `${recipe.servings} servings`}
           </AppText>
+        </View>
+      )}
+      {!!hasTags && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {recipe.tags.map((tag) => (
+            <View
+              key={tag.id}
+              style={{
+                height: 26,
+                justifyContent: "center",
+                paddingHorizontal: 10,
+                borderRadius: radius.pill,
+                backgroundColor: colors.neutral.background.secondary,
+              }}
+            >
+              <AppText variant="supporting" style={{ fontWeight: "500" }}>
+                {tag.name}
+              </AppText>
+            </View>
+          ))}
         </View>
       )}
       {!!hasDescription && (

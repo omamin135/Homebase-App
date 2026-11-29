@@ -78,11 +78,29 @@ export function buildRecipeInput(form: RecipeFormValues): BuildRecipeInputResult
       servings,
       ingredients,
       steps: form.steps.map((s) => s.text.trim()).filter((s) => s !== ''),
+      tags: uniqueTagNames(form.tags),
     },
   };
 }
 
-/** A blank form for a new recipe: one empty ingredient row and one empty step. */
+/** Tidied tag names with blanks and case-insensitive repeats removed (first spelling wins). */
+export function uniqueTagNames(names: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of names) {
+    const name = tidy(raw);
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    result.push(name);
+  }
+  return result;
+}
+
+/** Whether two tag names are the same tag (trimmed, case-insensitive). */
+export const sameTagName = (a: string, b: string) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
+
+/** A blank form for a new recipe: one empty ingredient row, one empty step, no tags. */
 export function emptyRecipeForm(): RecipeFormValues {
   return {
     name: '',
@@ -90,6 +108,7 @@ export function emptyRecipeForm(): RecipeFormValues {
     servings: '',
     ingredients: [{ ingredientName: '', unitId: null, quantity: '', note: '' }],
     steps: [{ text: '' }],
+    tags: [],
   };
 }
 
@@ -106,6 +125,7 @@ export function recipeToFormValues(recipe: Recipe): RecipeFormValues {
       note: line.note,
     })),
     steps: recipe.steps.map((s) => ({ text: s.text })),
+    tags: recipe.tags.map((t) => t.name),
   };
 }
 
@@ -184,6 +204,7 @@ export function createRecipeService(repo: RecipeRepository) {
     listIngredients: () => repo.listIngredients(),
     listUnits: () => repo.listUnits(),
     listUnitKinds: () => repo.listUnitKinds(),
+    listTags: () => repo.listTags(),
 
     /** Saved recipe as form values for editing, or null if it no longer exists. */
     async getRecipeForm(id: string): Promise<RecipeFormValues | null> {
