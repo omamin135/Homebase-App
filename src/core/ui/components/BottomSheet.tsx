@@ -1,6 +1,16 @@
 import X from 'lucide-react-native/icons/x';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Dimensions, Easing, Modal, PanResponder, Pressable, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  KeyboardAvoidingView,
+  Modal,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing } from '../../theme';
 import { AppText } from './AppText';
@@ -61,8 +71,8 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
   // Swipe down to dismiss: the sheet follows the finger; a drag past
   // DISMISS_DISTANCE or a quick flick closes it, anything less springs back.
   // Works whether the drag starts on the handle, the header or a button.
-  // The gesture handler is created once, so it can't hold the latest onClose.
-  // It bumps this counter instead, and the effect below calls onClose.
+  // The gesture handler is not rebuilt for every new onClose, so it can't hold
+  // the latest one. It bumps this counter instead, and the effect below calls onClose.
   const [dismissCount, setDismissCount] = useState(0);
   const handledDismissCount = useRef(0);
   useEffect(() => {
@@ -71,8 +81,14 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
       onClose();
     }
   }, [dismissCount, onClose]);
-  const [panResponder] = useState(() => {
-    const isDownSwipe = (dx: number, dy: number) => dy > 6 && Math.abs(dy) > Math.abs(dx);
+  // A downward drag only closes the sheet when its content is scrolled to the
+  // top; otherwise it scrolls the content back up.
+  // The gesture handler is rebuilt when this changes (between gestures, while
+  // scrolling); the animated values it drives stay the same.
+  const [contentAtTop, setContentAtTop] = useState(true);
+  const panResponder = useMemo(() => {
+    const isDownSwipe = (dx: number, dy: number) =>
+      contentAtTop && dy > 6 && Math.abs(dy) > Math.abs(dx);
     const springBack = () =>
       Animated.spring(drag, { toValue: 0, bounciness: 0, useNativeDriver: true }).start();
     return PanResponder.create({
@@ -90,7 +106,7 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
       },
       onPanResponderTerminate: springBack,
     });
-  });
+  }, [contentAtTop, drag]);
 
   useEffect(() => {
     if (visible) {
@@ -115,7 +131,12 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
 
   return (
     <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      {/* Lifts the sheet above the keyboard. A sheet taller than the space left
+          shrinks and its content scrolls, so the top never goes off screen. */}
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={{ flex: 1, justifyContent: 'flex-end', paddingTop: insets.top + spacing.xl }}
+      >
         <Animated.View
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: scrimOpacity }}
         >
@@ -135,8 +156,9 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
             borderTopRightRadius: radius.card,
             paddingTop: spacing.md,
             paddingHorizontal: spacing.lg,
-            paddingBottom: insets.bottom + spacing.xl,
             gap: spacing.lg,
+            // Shrinks to the space above the keyboard; the content then scrolls.
+            flexShrink: 1,
           }}
         >
           <View
@@ -170,9 +192,20 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
             </Pressable>
           </View>
 
-          {children}
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            onScroll={(e) => {
+              const atTop = e.nativeEvent.contentOffset.y <= 0;
+              if (atTop !== contentAtTop) setContentAtTop(atTop);
+            }}
+            scrollEventThrottle={16}
+            style={{ flexShrink: 1 }}
+            contentContainerStyle={{ gap: spacing.lg, paddingBottom: insets.bottom + spacing.xl }}
+          >
+            {children}
+          </ScrollView>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

@@ -1,7 +1,15 @@
 import { useRouter } from "expo-router";
 import ArrowLeft from "lucide-react-native/icons/arrow-left";
-import { useState, type ReactNode } from "react";
-import { Animated, Pressable, View } from "react-native";
+import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import {
+  Animated,
+  Keyboard,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, spacing } from "../../theme";
 import { AppText } from "./AppText";
@@ -47,6 +55,54 @@ export function Screen({ title, back, trailing, hero, subheader, children }: Pro
   // Content is under the header: show the divider (and, over a hero, the fill).
   const [covered, setCovered] = useState(false);
   const coverAt = hasHero ? fadeEnd : 1;
+
+  // Keeping the focused text field above the keyboard. The KeyboardAvoidingView
+  // below shrinks the scroll area to the space above the keyboard; this then
+  // scrolls the focused field into that space if it is still below it.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const contentRef = useRef<ComponentRef<typeof View>>(null);
+  const scrollOffset = useRef(0);
+  const viewportHeight = useRef(0);
+  const keyboardShown = useRef(false);
+
+  const revealFocusedInput = useCallback(() => {
+    const input = TextInput.State.currentlyFocusedInput();
+    const content = contentRef.current;
+    if (!input || !content) return;
+    input.measureLayout(
+      content,
+      (_x, y, _width, height) => {
+        const bottom = y + height + spacing.lg;
+        const visibleBottom = scrollOffset.current + viewportHeight.current;
+        if (bottom > visibleBottom) {
+          scrollRef.current?.scrollTo({ y: bottom - viewportHeight.current, animated: true });
+        }
+      },
+      // The focused field is not on this screen (e.g. it is in a bottom sheet).
+      () => {},
+    );
+  }, []);
+
+  useEffect(() => {
+    const id = scrollY.addListener(({ value }) => {
+      scrollOffset.current = value;
+    });
+    return () => scrollY.removeListener(id);
+  }, [scrollY]);
+
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", () => {
+      keyboardShown.current = true;
+      requestAnimationFrame(revealFocusedInput);
+    });
+    const hidden = Keyboard.addListener("keyboardDidHide", () => {
+      keyboardShown.current = false;
+    });
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, [revealFocusedInput]);
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
@@ -119,36 +175,49 @@ export function Screen({ title, back, trailing, hero, subheader, children }: Pro
         </Animated.View>
       )}
       {!hasHero && header}
-      <Animated.ScrollView
-        // Taps on buttons and list items work while the keyboard is open
-        // (e.g. picking a suggestion under a text field) instead of only closing it.
-        keyboardShouldPersistTaps="handled"
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: true,
-          listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
-            const next = e.nativeEvent.contentOffset.y >= coverAt;
-            if (next !== covered) setCovered(next);
-          },
-        })}
-        scrollEventThrottle={16}
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          // With a hero, content starts just below it. With a header, keep the
-          // same spacing to the first item as before it was pinned; without
-          // one, the content handles the safe area.
-          paddingTop: hasHero
-            ? HERO_HEIGHT + spacing.md
-            : hasHeader
-              ? spacing.md
-              : insets.top + spacing.xl,
-          // The tab bar below handles the bottom safe area.
-          paddingBottom: spacing.xl,
-          paddingHorizontal: spacing.lg,
-          gap: spacing.md,
-        }}
-      >
-        {children}
-      </Animated.ScrollView>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <Animated.ScrollView
+          ref={scrollRef}
+          // Taps on buttons and list items work while the keyboard is open
+          // (e.g. picking a suggestion under a text field) instead of only closing it.
+          keyboardShouldPersistTaps="handled"
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+            useNativeDriver: true,
+            listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+              const next = e.nativeEvent.contentOffset.y >= coverAt;
+              if (next !== covered) setCovered(next);
+            },
+          })}
+          onLayout={(e) => {
+            viewportHeight.current = e.nativeEvent.layout.height;
+            // The scroll area just shrank for the keyboard.
+            if (keyboardShown.current) revealFocusedInput();
+          }}
+          scrollEventThrottle={16}
+          style={{ flex: 1 }}
+        >
+          <View
+            ref={contentRef}
+            collapsable={false}
+            style={{
+              // With a hero, content starts just below it. With a header, keep the
+              // same spacing to the first item as before it was pinned; without
+              // one, the content handles the safe area.
+              paddingTop: hasHero
+                ? HERO_HEIGHT + spacing.md
+                : hasHeader
+                  ? spacing.md
+                  : insets.top + spacing.xl,
+              // The tab bar below handles the bottom safe area.
+              paddingBottom: spacing.xl,
+              paddingHorizontal: spacing.lg,
+              gap: spacing.md,
+            }}
+          >
+            {children}
+          </View>
+        </Animated.ScrollView>
+      </KeyboardAvoidingView>
       {!!hasHero && header}
     </View>
   );
