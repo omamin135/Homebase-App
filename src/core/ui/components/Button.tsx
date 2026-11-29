@@ -4,15 +4,29 @@ import { AppText } from './AppText';
 
 type Props = Omit<PressableProps, 'children'> & {
   label: string;
-  /** Module accent color for the background. Defaults to charcoal. */
+  /**
+   * `filled` (default): the main action, a solid pill in `color`.
+   * `secondary`: a neutral white pill with a thin border and the label in `color`.
+   */
+  variant?: 'filled' | 'secondary';
+  /** Module accent or semantic color. Defaults to charcoal. */
   color?: string;
 };
 
-export function Button({ label, color = colors.neutral.text.primary, disabled, style, ...rest }: Props) {
+export function Button({
+  label,
+  variant = 'filled',
+  color = colors.neutral.text.primary,
+  disabled,
+  style,
+  ...rest
+}: Props) {
+  const filled = variant === 'filled';
+
   return (
     <Pressable
       disabled={disabled}
-      android_ripple={{ color: colors.neutral.ripple.onDark }}
+      android_ripple={{ color: filled ? colors.neutral.ripple.onDark : colors.neutral.ripple.onLight }}
       style={(state) => [
         {
           // Clips the ripple to the pill shape.
@@ -21,14 +35,19 @@ export function Button({ label, color = colors.neutral.text.primary, disabled, s
           paddingVertical: spacing.md,
           paddingHorizontal: spacing.xl,
           borderRadius: radius.pill,
-          backgroundColor: color,
+          backgroundColor: filled ? color : colors.neutral.surface.primary,
+          borderWidth: filled ? 0 : 1,
+          borderColor: colors.neutral.border.subtle,
           opacity: disabled ? 0.5 : 1,
         },
         typeof style === 'function' ? style(state) : style,
       ]}
       {...rest}
     >
-      <AppText tone="inverse" style={{ fontWeight: '500' }}>
+      <AppText
+        tone={filled ? 'inverse' : 'primary'}
+        style={[{ fontWeight: '500' }, !filled && { color }]}
+      >
         {label}
       </AppText>
     </Pressable>

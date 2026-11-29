@@ -37,6 +37,12 @@ export interface RecipeRepository {
    */
   saveRecipe(input: RecipeInput, id?: string): Promise<string>;
 
+  /**
+   * Permanently deletes a recipe with its ingredient lines and steps (they
+   * cascade). Catalog ingredients are kept. Throws if the recipe does not exist.
+   */
+  deleteRecipe(id: string): Promise<void>;
+
   /** The ingredient catalog, alphabetical. For the ingredient picker. */
   listIngredients(): Promise<Ingredient[]>;
 
@@ -203,6 +209,15 @@ export const sqliteRecipeRepository: RecipeRepository = {
 
       return recipeId;
     });
+  },
+
+  async deleteRecipe(id) {
+    // Ingredient lines and steps go with it: their foreign keys are ON DELETE CASCADE.
+    const deleted = await db
+      .delete(recipeRecipe)
+      .where(eq(recipeRecipe.id, id))
+      .returning({ id: recipeRecipe.id });
+    if (deleted.length === 0) throw new Error('Recipe not found');
   },
 
   async listIngredients() {

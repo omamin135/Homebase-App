@@ -179,6 +179,8 @@ export function createRecipeService(repo: RecipeRepository) {
   return {
     listRecipes: () => repo.listRecipes(),
     getRecipe: (id: string) => repo.getRecipe(id),
+    /** Permanently deletes the recipe, its ingredient lines and steps. */
+    deleteRecipe: (id: string) => repo.deleteRecipe(id),
     listIngredients: () => repo.listIngredients(),
     listUnits: () => repo.listUnits(),
     listUnitKinds: () => repo.listUnitKinds(),
