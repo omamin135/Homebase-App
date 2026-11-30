@@ -10,6 +10,7 @@ import { Card } from "../../../../core/ui/components/Card";
 import { ConfirmDialog } from "../../../../core/ui/components/ConfirmDialog";
 import { Screen } from "../../../../core/ui/components/Screen";
 import { RecipeIcon } from "../../components/RecipeIcon";
+import { TagPill } from "../../components/TagPill";
 import { useDeleteRecipe } from "../../hooks/useDeleteRecipe";
 import { useRecipe } from "../../hooks/useRecipe";
 import { formatQuantity } from "../../quantity";
@@ -162,20 +163,7 @@ function DetailsCard({
       {!!hasTags && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           {recipe.tags.map((tag) => (
-            <View
-              key={tag.id}
-              style={{
-                height: 26,
-                justifyContent: "center",
-                paddingHorizontal: 10,
-                borderRadius: radius.pill,
-                backgroundColor: colors.neutral.background.secondary,
-              }}
-            >
-              <AppText variant="supporting" style={{ fontWeight: "500" }}>
-                {tag.name}
-              </AppText>
-            </View>
+            <TagPill key={tag.id} tag={tag} />
           ))}
         </View>
       )}

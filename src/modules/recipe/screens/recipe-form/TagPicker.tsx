@@ -6,6 +6,7 @@ import { AppText } from '../../../../core/ui/components/AppText';
 import { Button } from '../../../../core/ui/components/Button';
 import { TagChip } from '../../components/TagChip';
 import { TextField } from '../../components/TextField';
+import { nextColorId } from '../../colors';
 import { sameTagName } from '../../service';
 import type { Tag } from '../../types';
 
@@ -26,11 +27,20 @@ export function TagPicker({ tags, value, onChange }: Props) {
   const [draft, setDraft] = useState('');
 
   const isSelected = (name: string) => value.some((v) => sameTagName(v, name));
-  // Tags from the table, then any new names typed in this form.
-  const names = [
-    ...tags.map((t) => t.name),
-    ...value.filter((v) => !tags.some((t) => sameTagName(t.name, v))),
+  // Tags from the table, then any new names typed in this form. A new name shows
+  // the colour it will get when saved: the next least used one, in order.
+  const used = tags.map((t) => t.colorId);
+  const chips = [
+    ...tags.map((t) => ({ name: t.name, colorId: t.colorId })),
+    ...value
+      .filter((v) => !tags.some((t) => sameTagName(t.name, v)))
+      .map((name) => {
+        const colorId = nextColorId(used);
+        used.push(colorId);
+        return { name, colorId };
+      }),
   ];
+  const names = chips.map((c) => c.name);
 
   const toggle = (name: string) =>
     onChange(isSelected(name) ? value.filter((v) => !sameTagName(v, name)) : [...value, name]);
@@ -59,10 +69,11 @@ export function TagPicker({ tags, value, onChange }: Props) {
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-        {names.map((name) => (
+        {chips.map(({ name, colorId }) => (
           <TagChip
             key={name.toLowerCase()}
             name={name}
+            colorId={colorId}
             selected={isSelected(name)}
             onPress={() => toggle(name)}
           />

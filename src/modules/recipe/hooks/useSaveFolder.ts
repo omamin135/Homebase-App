@@ -14,10 +14,10 @@ export function useSaveFolder() {
   const { showError } = useSnackbar();
 
   const save = useCallback(
-    async (name: string, tagIds: string[], id?: string): Promise<SaveFolderOutcome> => {
+    async (name: string, colorId: string | null, tagIds: string[], id?: string): Promise<SaveFolderOutcome> => {
       setSaving(true);
       try {
-        return await recipeService.saveFolder(name, tagIds, id);
+        return await recipeService.saveFolder(name, colorId, tagIds, id);
       } catch (e) {
         showError(`Could not save the folder. ${e instanceof Error ? e.message : String(e)}`);
         return { status: 'failed' };

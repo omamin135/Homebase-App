@@ -16,7 +16,8 @@ import { RecipeRow } from '../../components/RecipeRow';
 import { SearchField } from '../../components/SearchField';
 import { useRecipeLibrary } from '../../hooks/useRecipeLibrary';
 import { filterRecipes, findFolderWithTags, recipeCount } from '../../service';
-import type { Folder, RecipeSummary } from '../../types';
+import type { Folder, RecipeSummary, Tag } from '../../types';
+import { colorShades } from '../../components/colorShades';
 import { FilterSheet } from './FilterSheet';
 
 const theme = moduleTheme('recipe');
@@ -123,31 +124,11 @@ export function RecipeListScreen() {
               contentContainerStyle={{ paddingHorizontal: spacing.lg, gap: 6, alignItems: 'center' }}
             >
               {activeTags.map((tag) => (
-                <Pressable
+                <ActiveFilterChip
                   key={tag.id}
-                  onPress={() => setSelected(activeIds.filter((id) => id !== tag.id))}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Remove ${tag.name} filter`}
-                  android_ripple={{ color: colors.neutral.ripple.onLight }}
-                  style={{
-                    height: 32,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: spacing.xs,
-                    paddingLeft: spacing.md,
-                    paddingRight: spacing.sm,
-                    borderRadius: radius.pill,
-                    overflow: 'hidden',
-                    borderWidth: 1,
-                    borderColor: theme.primary,
-                    backgroundColor: theme.container,
-                  }}
-                >
-                  <AppText variant="supporting" style={{ fontWeight: '500' }}>
-                    {tag.name}
-                  </AppText>
-                  <X size={14} color={colors.neutral.text.primary} strokeWidth={2} />
-                </Pressable>
+                  tag={tag}
+                  onRemove={() => setSelected(activeIds.filter((id) => id !== tag.id))}
+                />
               ))}
               <Pressable
                 onPress={() => setSelected([])}
@@ -247,6 +228,8 @@ export function RecipeListScreen() {
         key={`folder-${sheetKey}`}
         visible={sheet === 'folder'}
         initialTagIds={newFolderTags}
+        folders={folders}
+        colors={data?.colors ?? []}
         tags={tags}
         recipes={recipes}
         onClose={() => setSheet(null)}
@@ -258,6 +241,37 @@ export function RecipeListScreen() {
         }}
       />
     </Screen>
+  );
+}
+
+// An active tag filter above the results: the tag's tint, outlined in its colour; tap to remove.
+function ActiveFilterChip({ tag, onRemove }: { tag: Tag; onRemove: () => void }) {
+  const shade = colorShades(tag.colorId);
+  return (
+    <Pressable
+      onPress={onRemove}
+      accessibilityRole="button"
+      accessibilityLabel={`Remove ${tag.name} filter`}
+      android_ripple={{ color: colors.neutral.ripple.onLight }}
+      style={{
+        height: 32,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.xs,
+        paddingLeft: spacing.md,
+        paddingRight: spacing.sm,
+        borderRadius: radius.pill,
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: shade.primary,
+        backgroundColor: shade.container,
+      }}
+    >
+      <AppText variant="supporting" style={{ fontWeight: '500' }}>
+        {tag.name}
+      </AppText>
+      <X size={14} color={colors.neutral.text.primary} strokeWidth={2} />
+    </Pressable>
   );
 }
 
@@ -319,7 +333,18 @@ function FolderStrip({
             backgroundColor: colors.neutral.surface.primary,
           }}
         >
-          <FolderIcon size={20} color={theme.primary} strokeWidth={1.75} />
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: radius.sm + 2,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colorShades(folder.colorId).container,
+            }}
+          >
+            <FolderIcon size={20} color={colorShades(folder.colorId).primary} strokeWidth={1.75} />
+          </View>
           <AppText style={{ fontWeight: '600' }} numberOfLines={2}>
             {folder.name}
           </AppText>

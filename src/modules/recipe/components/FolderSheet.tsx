@@ -1,12 +1,15 @@
+import Check from 'lucide-react-native/icons/check';
 import { useState } from 'react';
-import { View } from 'react-native';
-import { colors, moduleTheme, spacing } from '../../../core/theme';
+import { Pressable, View } from 'react-native';
+import { colors, moduleTheme, radius, spacing } from '../../../core/theme';
 import { AppText } from '../../../core/ui/components/AppText';
 import { BottomSheet } from '../../../core/ui/components/BottomSheet';
 import { Button } from '../../../core/ui/components/Button';
+import { nextColorId } from '../colors';
 import { useSaveFolder } from '../hooks/useSaveFolder';
 import { buildFolderInput, filterRecipes, recipeCount } from '../service';
-import type { Folder, FolderFormErrors, RecipeSummary, Tag } from '../types';
+import type { Color, Folder, FolderFormErrors, RecipeSummary, Tag } from '../types';
+import { colorShades } from './colorShades';
 import { TagChip } from './TagChip';
 import { TextField } from './TextField';
 
@@ -18,6 +21,10 @@ type Props = {
   folder?: Folder;
   /** Tags a new folder starts with (e.g. the active filter). */
   initialTagIds?: string[];
+  /** All folders: a new folder starts with the least used colour. */
+  folders: Folder[];
+  /** Seeded colours, in picker order. */
+  colors: Color[];
   tags: Tag[];
   /** For the live "N recipes right now" count. */
   recipes: RecipeSummary[];
@@ -27,12 +34,14 @@ type Props = {
   onDelete?: () => void;
 };
 
-// New or edit folder: a name and the tags its recipes must all have.
+// New or edit folder: a name, a colour and the tags its recipes must all have.
 // Give it a new `key` each time it opens so it starts from fresh values.
 export function FolderSheet({
   visible,
   folder,
   initialTagIds = [],
+  folders,
+  colors: colorChoices,
   tags,
   recipes,
   onClose,
@@ -40,11 +49,14 @@ export function FolderSheet({
   onDelete,
 }: Props) {
   const [name, setName] = useState(folder?.name ?? '');
+  const [colorId, setColorId] = useState<string | null>(
+    folder?.colorId ?? (colorChoices.length > 0 ? nextColorId(folders.map((f) => f.colorId)) : null),
+  );
   const [tagIds, setTagIds] = useState<string[]>(folder?.tagIds ?? initialTagIds);
   // Errors show after the first save attempt and clear as the fields are fixed.
   const [tried, setTried] = useState(false);
   const { save, saving } = useSaveFolder();
-  const built = buildFolderInput(name, tagIds);
+  const built = buildFolderInput(name, colorId, tagIds);
   const liveErrors: FolderFormErrors = tried && !built.ok ? built.errors : {};
 
   const toggle = (id: string) =>
@@ -53,7 +65,7 @@ export function FolderSheet({
   const submit = async () => {
     setTried(true);
     if (!built.ok) return;
-    const outcome = await save(name, tagIds, folder?.id);
+    const outcome = await save(name, colorId, tagIds, folder?.id);
     if (outcome.status === 'saved') onSaved(outcome.id);
   };
 
@@ -69,6 +81,22 @@ export function FolderSheet({
       />
 
       <View style={{ gap: spacing.sm }}>
+        <AppText variant="supporting" style={{ fontWeight: '500' }}>
+          Colour
+        </AppText>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          {colorChoices.map((c) => (
+            <ColorSwatch key={c.id} color={c} selected={c.id === colorId} onPress={() => setColorId(c.id)} />
+          ))}
+        </View>
+        {!!liveErrors.color && (
+          <AppText variant="supporting" tone="danger">
+            {liveErrors.color}
+          </AppText>
+        )}
+      </View>
+
+      <View style={{ gap: spacing.sm }}>
         <View style={{ gap: 2 }}>
           <AppText variant="supporting" style={{ fontWeight: '500' }}>
             Tags
@@ -82,6 +110,7 @@ export function FolderSheet({
             <TagChip
               key={tag.id}
               name={tag.name}
+              colorId={tag.colorId}
               selected={tagIds.includes(tag.id)}
               onPress={() => toggle(tag.id)}
             />
@@ -115,5 +144,42 @@ export function FolderSheet({
         />
       )}
     </BottomSheet>
+  );
+}
+
+// One colour to pick: a filled circle. Selected: a ring in the same colour and a white check.
+function ColorSwatch({ color, selected, onPress }: { color: Color; selected: boolean; onPress: () => void }) {
+  const shade = colorShades(color.id);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={color.name}
+      android_ripple={{ color: colors.neutral.ripple.onLight }}
+      style={{
+        width: 44,
+        height: 44,
+        borderRadius: radius.pill,
+        overflow: 'hidden',
+        borderWidth: 2,
+        borderColor: selected ? shade.primary : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: radius.pill,
+          backgroundColor: shade.primary,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {!!selected && <Check size={16} color={colors.neutral.surface.primary} strokeWidth={3} />}
+      </View>
+    </Pressable>
   );
 }

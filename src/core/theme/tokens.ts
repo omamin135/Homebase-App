@@ -16,6 +16,22 @@ export const accentPalette = {
   amber: { primary: '#C58A36', container: '#F5E9D5', subtle: '#FBF6EC' },
 } as const satisfies Record<string, ModuleTheme>;
 
+// Colours the user's own groupings can take (tags, folders). Separate from
+// module accents: a module tags its content with these, so they can repeat
+// hues from `accentPalette` without being taken out of it. Charcoal text on
+// `container`; `primary` for dots, borders, checks and icons.
+export const categoryPalette = {
+  blue: { primary: '#527DAA', container: '#E0EAF4' },
+  terracotta: { primary: '#BB735E', container: '#F3E3DE' },
+  teal: { primary: '#087F80', container: '#D9EEEE' },
+  amber: { primary: '#C58A36', container: '#F5E9D5' },
+  lavender: { primary: '#8876AA', container: '#EAE4F3' },
+  rose: { primary: '#C16F7E', container: '#F4E2E6' },
+  sage: { primary: '#789477', container: '#E4EDE2' },
+} as const satisfies Record<string, { primary: string; container: string }>;
+
+export type CategoryColor = { primary: string; container: string };
+
 // One accent set per module, added only when that module is being built.
 const modules = {
   recipe: { primary: '#64866C', container: '#E3ECE4', subtle: '#F2F6F2' },

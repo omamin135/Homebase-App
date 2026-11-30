@@ -20,9 +20,17 @@ export type Ingredient = {
   defaultUnitId: string | null;
 };
 
+/** Seeded (Recipe_Color): a colour a tag or folder can have. The UI maps Ids to shades. */
+export type Color = {
+  id: string;
+  name: string;
+};
+
 export type Tag = {
   id: string;
   name: string;
+  /** Picked automatically when the tag is created. */
+  colorId: string;
 };
 
 export type RecipeSummary = {
@@ -38,17 +46,20 @@ export type RecipeSummary = {
 export type Folder = {
   id: string;
   name: string;
+  colorId: string;
   /** At least one. */
   tagIds: string[];
 };
 
 export type FolderInput = {
   name: string;
+  colorId: string;
   tagIds: string[];
 };
 
 export type FolderFormErrors = {
   name?: string;
+  color?: string;
   tags?: string;
 };
 

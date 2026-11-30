@@ -61,6 +61,9 @@ export const recipeStep = baseTable(
 // user can add more. Saving a recipe creates any tag name not in the table yet.
 export const recipeTag = baseTable('Recipe_Tag', {
   name: text('Name').notNull(),
+  // Added after the table was created, and SQLite can only add a referencing
+  // column as nullable. The app always sets it; null is shown as the first colour.
+  colorId: text('ColorId').references(() => recipeColor.id),
 });
 
 // Which tags a recipe has. Deleting a recipe or a tag removes its links.
@@ -83,6 +86,8 @@ export const recipeRecipeTag = baseTable(
 // A saved tag filter: the folder shows recipes that have all of its tags.
 export const recipeFolder = baseTable('Recipe_Folder', {
   name: text('Name').notNull(),
+  // Nullable for the same reason as Recipe_Tag.ColorId; the app always sets it.
+  colorId: text('ColorId').references(() => recipeColor.id),
 });
 
 // Which tags a folder filters on. Deleting a folder or a tag removes its links.
@@ -101,3 +106,9 @@ export const recipeFolderTag = baseTable(
     index('Recipe_FolderTag_TagId_idx').on(t.tagId),
   ],
 );
+
+// Seeded reference table (see the seed migration): the colours a tag or folder can
+// have. Rows have fixed Ids (color-ids.ts); the actual shades are theme tokens.
+export const recipeColor = baseTable('Recipe_Color', {
+  name: text('Name').notNull(),
+});

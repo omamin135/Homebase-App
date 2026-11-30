@@ -45,6 +45,7 @@ export function FilterSheet({ visible, tags, selected, recipes, query, onApply, 
             <TagChip
               key={tag.id}
               name={tag.name}
+              colorId={tag.colorId}
               selected={draft.includes(tag.id)}
               onPress={() => toggle(tag.id)}
             />

@@ -10,6 +10,7 @@ import { Screen } from '../../../../core/ui/components/Screen';
 import { FolderSheet } from '../../components/FolderSheet';
 import { RecipeIcon } from '../../components/RecipeIcon';
 import { RecipeRow } from '../../components/RecipeRow';
+import { TagPill } from '../../components/TagPill';
 import { useDeleteFolder } from '../../hooks/useDeleteFolder';
 import { useRecipeLibrary } from '../../hooks/useRecipeLibrary';
 import { filterRecipes, recipeCount } from '../../service';
@@ -68,20 +69,7 @@ export function RecipeFolderScreen() {
             Recipes tagged
           </AppText>
           {folderTags.map((tag) => (
-            <View
-              key={tag.id}
-              style={{
-                height: 24,
-                justifyContent: 'center',
-                paddingHorizontal: 10,
-                borderRadius: radius.pill,
-                backgroundColor: theme.container,
-              }}
-            >
-              <AppText variant="supporting" style={{ fontSize: 12, fontWeight: '500' }}>
-                {tag.name}
-              </AppText>
-            </View>
+            <TagPill key={tag.id} tag={tag} size="small" />
           ))}
         </View>
         <Pressable
@@ -132,6 +120,8 @@ export function RecipeFolderScreen() {
         key={sheetKey}
         visible={editing}
         folder={folder}
+        folders={data.folders}
+        colors={data.colors}
         tags={data.tags}
         recipes={data.recipes}
         onClose={() => setEditing(false)}

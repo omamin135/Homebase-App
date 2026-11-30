@@ -1,7 +1,10 @@
 import { asc, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../../core/db/client';
 import { newRowBase, nowIso } from '../../core/db/ids';
+import { ColorId } from './color-ids';
+import { nextColorId } from './colors';
 import {
+  recipeColor,
   recipeFolder,
   recipeFolderTag,
   recipeIngredient,
@@ -14,6 +17,7 @@ import {
   recipeUnitKind,
 } from './schema';
 import type {
+  Color,
   Folder,
   FolderInput,
   Ingredient,
@@ -40,8 +44,8 @@ export interface RecipeRepository {
    * created in the same transaction (matched by trimmed, case-insensitive name),
    * with `DefaultUnitId` set to the unit of the line that created them (null if
    * that line has no unit). An existing ingredient's default is never changed.
-   * Tag names are matched the same way, and missing tags are created.
-   * Returns the recipe Id.
+   * Tag names are matched the same way, and missing tags are created, each taking
+   * the least used colour. Returns the recipe Id.
    */
   saveRecipe(input: RecipeInput, id?: string): Promise<string>;
 
@@ -66,6 +70,9 @@ export interface RecipeRepository {
   /** All tags, alphabetical. For the tag picker. */
   listTags(): Promise<Tag[]>;
 
+  /** The seeded colours a tag or folder can have, unordered (the UI decides the order). */
+  listColors(): Promise<Color[]>;
+
   /** All folders with their tag Ids, alphabetical by name. */
   listFolders(): Promise<Folder[]>;
 
@@ -78,6 +85,9 @@ export interface RecipeRepository {
   /** Deletes a folder and its tag links. Recipes and tags are kept. Throws if it does not exist. */
   deleteFolder(id: string): Promise<void>;
 }
+
+// ColorId columns are nullable (see schema.ts) but always set by the app.
+const colorOrDefault = (colorId: string | null) => colorId ?? ColorId.Blue;
 
 const toUnit = (row: typeof recipeUnit.$inferSelect): Unit => ({
   id: row.id,
@@ -108,14 +118,14 @@ export const sqliteRecipeRepository: RecipeRepository = {
 
     // Every recipe's tags in one query, grouped here.
     const tagRows = await db
-      .select({ recipeId: recipeRecipeTag.recipeId, id: recipeTag.id, name: recipeTag.name })
+      .select({ recipeId: recipeRecipeTag.recipeId, id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
       .from(recipeRecipeTag)
       .innerJoin(recipeTag, eq(recipeRecipeTag.tagId, recipeTag.id))
       .orderBy(sql`${recipeTag.name} collate nocase`);
     const tagsByRecipe = new Map<string, Tag[]>();
     for (const row of tagRows) {
       const tags = tagsByRecipe.get(row.recipeId) ?? [];
-      tags.push({ id: row.id, name: row.name });
+      tags.push({ id: row.id, name: row.name, colorId: colorOrDefault(row.colorId) });
       tagsByRecipe.set(row.recipeId, tags);
     }
 
@@ -152,7 +162,7 @@ export const sqliteRecipeRepository: RecipeRepository = {
       .orderBy(asc(recipeStep.sortOrder));
 
     const tagRows = await db
-      .select({ id: recipeTag.id, name: recipeTag.name })
+      .select({ id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
       .from(recipeRecipeTag)
       .innerJoin(recipeTag, eq(recipeRecipeTag.tagId, recipeTag.id))
       .where(eq(recipeRecipeTag.recipeId, id))
@@ -168,7 +178,7 @@ export const sqliteRecipeRepository: RecipeRepository = {
         note: r.line.note,
       })),
       steps: stepRows,
-      tags: tagRows,
+      tags: tagRows.map((t) => ({ ...t, colorId: colorOrDefault(t.colorId) })),
     };
   },
 
@@ -257,10 +267,14 @@ export const sqliteRecipeRepository: RecipeRepository = {
       // 4. Tags, by name, matched like ingredient names; missing tags are created.
       const tagIds = new Map<string, string>();
       const existingTags = await tx
-        .select({ id: recipeTag.id, name: recipeTag.name })
+        .select({ id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
         .from(recipeTag)
         .orderBy(desc(recipeTag.createDate)); // oldest wins on a duplicate name
-      for (const row of existingTags) tagIds.set(catalogKey(row.name), row.id);
+      const usedColors: string[] = [];
+      for (const row of existingTags) {
+        tagIds.set(catalogKey(row.name), row.id);
+        if (row.colorId) usedColors.push(row.colorId);
+      }
 
       const linkedTagIds = new Set<string>();
       for (const tagName of input.tags) {
@@ -270,7 +284,9 @@ export const sqliteRecipeRepository: RecipeRepository = {
         let tagId = tagIds.get(key);
         if (tagId === undefined) {
           const base = newRowBase();
-          await tx.insert(recipeTag).values({ ...base, name: clean });
+          const colorId = nextColorId(usedColors);
+          await tx.insert(recipeTag).values({ ...base, name: clean, colorId });
+          usedColors.push(colorId);
           tagId = base.id;
           tagIds.set(key, tagId);
         }
@@ -314,15 +330,20 @@ export const sqliteRecipeRepository: RecipeRepository = {
   },
 
   async listTags() {
-    return db
-      .select({ id: recipeTag.id, name: recipeTag.name })
+    const rows = await db
+      .select({ id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
       .from(recipeTag)
       .orderBy(sql`${recipeTag.name} collate nocase`);
+    return rows.map((t) => ({ ...t, colorId: colorOrDefault(t.colorId) }));
+  },
+
+  async listColors() {
+    return db.select({ id: recipeColor.id, name: recipeColor.name }).from(recipeColor);
   },
 
   async listFolders() {
     const folders = await db
-      .select({ id: recipeFolder.id, name: recipeFolder.name })
+      .select({ id: recipeFolder.id, name: recipeFolder.name, colorId: recipeFolder.colorId })
       .from(recipeFolder)
       .orderBy(sql`${recipeFolder.name} collate nocase`);
     const links = await db
@@ -330,6 +351,7 @@ export const sqliteRecipeRepository: RecipeRepository = {
       .from(recipeFolderTag);
     return folders.map((f) => ({
       ...f,
+      colorId: colorOrDefault(f.colorId),
       tagIds: links.filter((l) => l.folderId === f.id).map((l) => l.tagId),
     }));
   },
@@ -344,12 +366,12 @@ export const sqliteRecipeRepository: RecipeRepository = {
       let folderId: string;
       if (id === undefined) {
         const base = newRowBase();
-        await tx.insert(recipeFolder).values({ ...base, name });
+        await tx.insert(recipeFolder).values({ ...base, name, colorId: input.colorId });
         folderId = base.id;
       } else {
         const updated = await tx
           .update(recipeFolder)
-          .set({ name, modifiedDate: nowIso() })
+          .set({ name, colorId: input.colorId, modifiedDate: nowIso() })
           .where(eq(recipeFolder.id, id))
           .returning({ id: recipeFolder.id });
         if (updated.length === 0) throw new Error('Folder not found');

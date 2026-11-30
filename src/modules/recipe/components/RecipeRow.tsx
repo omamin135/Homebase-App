@@ -1,15 +1,14 @@
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { Pressable, View } from 'react-native';
-import { colors, moduleTheme, radius } from '../../../core/theme';
+import { colors, radius } from '../../../core/theme';
 import { AppText } from '../../../core/ui/components/AppText';
 import { Card } from '../../../core/ui/components/Card';
 import type { RecipeSummary } from '../types';
-
-const theme = moduleTheme('recipe');
+import { TagPill } from './TagPill';
 
 type Props = {
   recipe: RecipeSummary;
-  /** Tags being filtered on: their pills take the container tint. */
+  /** Tags being filtered on: their pills are outlined in the tag's colour. */
   highlightTagIds?: readonly string[];
   onPress: () => void;
 };
@@ -29,22 +28,12 @@ export function RecipeRow({ recipe, highlightTagIds = [], onPress }: Props) {
           {recipe.tags.length > 0 && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {recipe.tags.map((tag) => (
-                <View
+                <TagPill
                   key={tag.id}
-                  style={{
-                    height: 22,
-                    justifyContent: 'center',
-                    paddingHorizontal: 8,
-                    borderRadius: radius.pill,
-                    backgroundColor: highlightTagIds.includes(tag.id)
-                      ? theme.container
-                      : colors.neutral.background.secondary,
-                  }}
-                >
-                  <AppText variant="supporting" style={{ fontSize: 12, fontWeight: '500' }}>
-                    {tag.name}
-                  </AppText>
-                </View>
+                  tag={tag}
+                  size="small"
+                  highlighted={highlightTagIds.includes(tag.id)}
+                />
               ))}
             </View>
           )}
