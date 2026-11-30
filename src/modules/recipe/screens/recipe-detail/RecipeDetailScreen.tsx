@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import Pencil from "lucide-react-native/icons/pencil";
 import Users from "lucide-react-native/icons/users";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { colors, moduleTheme, radius, spacing } from "../../../../core/theme";
 import { AppText } from "../../../../core/ui/components/AppText";
@@ -14,10 +16,11 @@ import { TagPill } from "../../components/TagPill";
 import { useDeleteRecipe } from "../../hooks/useDeleteRecipe";
 import { useRecipe } from "../../hooks/useRecipe";
 import { formatQuantity } from "../../quantity";
-import type { Recipe, RecipeIngredientLine } from "../../types";
+import type { Recipe, RecipeComponent, RecipeIngredientLine } from "../../types";
 import type { RecipeSection } from "../recipe-form/RecipeFormScreen";
 import { CheckRow } from "./CheckRow";
 import { useChecklist } from "./checklist";
+import { componentShade } from "./componentShade";
 import { RecipeHero } from "./RecipeHero";
 
 const theme = moduleTheme("recipe");
@@ -79,10 +82,13 @@ export function RecipeDetailScreen() {
       )}
       <DetailsCard recipe={recipe} onEdit={() => edit("details")} />
       <IngredientsCard
-        lines={recipe.ingredients}
+        components={recipe.components}
         onEdit={() => edit("ingredients")}
       />
-      <StepsCard steps={recipe.steps} onEdit={() => edit("steps")} />
+      <StepsCard
+        components={recipe.components}
+        onEdit={() => edit("steps")}
+      />
 
       <Button
         label="Delete recipe"
@@ -209,111 +215,257 @@ function CardHeading({ title, onEdit }: { title: string; onEdit: () => void }) {
   );
 }
 
+// A component's group inside a card. With components, it has a rail in the
+// component's colour down its left side; a recipe without components has none.
+function ComponentGroup({
+  index,
+  grouped,
+  children,
+}: {
+  index: number;
+  grouped: boolean;
+  children: ReactNode;
+}) {
+  if (!grouped) return <View>{children}</View>;
+  return (
+    <View
+      style={{
+        marginTop: spacing.lg,
+        marginLeft: -spacing.xs,
+        paddingLeft: spacing.md,
+        borderLeftWidth: 3,
+        borderLeftColor: componentShade(index).primary,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
 function IngredientsCard({
-  lines,
+  components,
   onEdit,
 }: {
-  lines: RecipeIngredientLine[];
+  components: RecipeComponent[];
   onEdit: () => void;
 }) {
   const { checked, toggle } = useChecklist();
+  const grouped = components.length > 1;
+  const empty = components.every((c) => c.ingredients.length === 0);
 
   return (
     <Card style={{ gap: 0 }}>
-      <View style={{ marginBottom: spacing.sm }}>
+      <View style={{ marginBottom: grouped ? 0 : spacing.sm }}>
         <CardHeading title="Ingredients" onEdit={onEdit} />
       </View>
-      {lines.length === 0 && <EmptyNote>No ingredients yet.</EmptyNote>}
-      {lines.map((line) => {
-        const isChecked = checked.has(line.id);
-        const tone = isChecked ? "secondary" : "primary";
-        const qty = amount(line);
-        const strike = isChecked ? struck : undefined;
-        return (
-          <CheckRow
-            key={line.id}
-            checked={isChecked}
-            onToggle={() => toggle(line.id)}
-            label={[qty, line.ingredient.name, line.note]
-              .filter(Boolean)
-              .join(" ")}
-            style={{
-              alignItems: "center",
-              paddingVertical: 10,
-              borderTopWidth: 1,
-              borderTopColor: colors.neutral.border.subtle,
-            }}
-          >
-            <AppText
-              tone={tone}
-              style={[{ width: 72, fontWeight: "600" }, strike]}
-            >
-              {qty}
-            </AppText>
-            <View style={{ flex: 1 }}>
-              <AppText tone={tone} style={strike}>
-                {line.ingredient.name}
-              </AppText>
-              {line.note !== "" && (
-                <AppText variant="supporting" tone="secondary" style={strike}>
-                  {line.note}
+      {!!empty && <EmptyNote>No ingredients yet.</EmptyNote>}
+      {components.map(
+        (component, index) =>
+          component.ingredients.length > 0 && (
+          <ComponentGroup key={component.id ?? "main"} index={index} grouped={grouped}>
+            {!!grouped && (
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "baseline",
+                  justifyContent: "space-between",
+                  paddingBottom: 6,
+                }}
+              >
+                <AppText style={{ fontWeight: "600" }} accessibilityRole="header">
+                  {component.name}
                 </AppText>
-              )}
-            </View>
-          </CheckRow>
+                <AppText variant="supporting" tone="secondary">
+                  {component.ingredients.length === 1
+                    ? "1 ingredient"
+                    : `${component.ingredients.length} ingredients`}
+                </AppText>
+              </View>
+            )}
+            {component.ingredients.map((line) => {
+              const isChecked = checked.has(line.id);
+              const tone = isChecked ? "secondary" : "primary";
+              const qty = amount(line);
+              const strike = isChecked ? struck : undefined;
+              return (
+                <CheckRow
+                  key={line.id}
+                  checked={isChecked}
+                  onToggle={() => toggle(line.id)}
+                  label={[qty, line.ingredient.name, line.note]
+                    .filter(Boolean)
+                    .join(" ")}
+                  style={{
+                    alignItems: "center",
+                    paddingVertical: 10,
+                    borderTopWidth: 1,
+                    borderTopColor: colors.neutral.border.subtle,
+                  }}
+                >
+                  <AppText
+                    tone={tone}
+                    style={[{ width: 72, fontWeight: "600" }, strike]}
+                  >
+                    {qty}
+                  </AppText>
+                  <View style={{ flex: 1 }}>
+                    <AppText tone={tone} style={strike}>
+                      {line.ingredient.name}
+                    </AppText>
+                    {line.note !== "" && (
+                      <AppText variant="supporting" tone="secondary" style={strike}>
+                        {line.note}
+                      </AppText>
+                    )}
+                  </View>
+                </CheckRow>
+              );
+            })}
+          </ComponentGroup>
+        ),
+      )}
+    </Card>
+  );
+}
+
+function StepsCard({
+  components,
+  onEdit,
+}: {
+  components: RecipeComponent[];
+  onEdit: () => void;
+}) {
+  const { checked, toggle } = useChecklist();
+  // Components whose steps are folded away. Like the checklist, this resets
+  // when the recipe is opened again.
+  const { checked: collapsed, toggle: toggleCollapsed } = useChecklist();
+  const grouped = components.length > 1;
+  const empty = components.every((c) => c.steps.length === 0);
+
+  return (
+    <Card style={{ gap: 0 }}>
+      <CardHeading title="Steps" onEdit={onEdit} />
+      {!!empty && (
+        <View style={{ marginTop: spacing.md }}>
+          <EmptyNote>No steps yet.</EmptyNote>
+        </View>
+      )}
+      {components.map((component, index) => {
+        if (component.steps.length === 0) return null;
+        const key = component.id ?? "main";
+        const isCollapsed = grouped && collapsed.has(key);
+        const allDone = component.steps.every((s) => checked.has(s.id));
+        const badge = grouped ? componentShade(index).container : theme.container;
+        return (
+          <ComponentGroup key={key} index={index} grouped={grouped}>
+            {!!grouped && (
+              <ComponentStepsHeader
+                name={component.name}
+                stepCount={component.steps.length}
+                collapsed={isCollapsed}
+                done={allDone}
+                onToggle={() => toggleCollapsed(key)}
+              />
+            )}
+            {!isCollapsed && (
+              <View style={{ gap: spacing.lg, paddingTop: spacing.md }}>
+                {component.steps.map((step, i) => {
+                  const isChecked = checked.has(step.id);
+                  const label = grouped
+                    ? `${component.name}, step ${i + 1}. ${step.text}`
+                    : `Step ${i + 1}. ${step.text}`;
+                  return (
+                    <CheckRow
+                      key={step.id}
+                      checked={isChecked}
+                      onToggle={() => toggle(step.id)}
+                      label={label}
+                      style={{ alignItems: "flex-start" }}
+                    >
+                      <View
+                        style={{
+                          width: 28,
+                          height: 28,
+                          marginTop: -3,
+                          borderRadius: radius.pill,
+                          backgroundColor: badge,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <AppText variant="supporting" style={{ fontWeight: "600" }}>
+                          {i + 1}
+                        </AppText>
+                      </View>
+                      <AppText
+                        tone={isChecked ? "secondary" : "primary"}
+                        style={[{ flex: 1, lineHeight: 22 }, isChecked && struck]}
+                      >
+                        {step.text}
+                      </AppText>
+                    </CheckRow>
+                  );
+                })}
+              </View>
+            )}
+          </ComponentGroup>
         );
       })}
     </Card>
   );
 }
 
-function StepsCard({
-  steps,
-  onEdit,
+// A component's heading in the Steps card: tap to fold its steps away or back.
+// Folded, it shows the step count, with a check once every step is ticked.
+function ComponentStepsHeader({
+  name,
+  stepCount,
+  collapsed,
+  done,
+  onToggle,
 }: {
-  steps: Recipe["steps"];
-  onEdit: () => void;
+  name: string;
+  stepCount: number;
+  collapsed: boolean;
+  done: boolean;
+  onToggle: () => void;
 }) {
-  const { checked, toggle } = useChecklist();
-
   return (
-    <Card style={{ gap: spacing.lg }}>
-      <CardHeading title="Steps" onEdit={onEdit} />
-      {steps.length === 0 && <EmptyNote>No steps yet.</EmptyNote>}
-      {steps.map((step, i) => {
-        const isChecked = checked.has(step.id);
-        return (
-          <CheckRow
-            key={step.id}
-            checked={isChecked}
-            onToggle={() => toggle(step.id)}
-            label={`Step ${i + 1}. ${step.text}`}
-            style={{ alignItems: "flex-start" }}
-          >
-            <View
-              style={{
-                width: 28,
-                height: 28,
-                marginTop: -3,
-                borderRadius: radius.pill,
-                backgroundColor: theme.container,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <AppText variant="supporting" style={{ fontWeight: "600" }}>
-                {i + 1}
-              </AppText>
-            </View>
-            <AppText
-              tone={isChecked ? "secondary" : "primary"}
-              style={[{ flex: 1, lineHeight: 22 }, isChecked && struck]}
-            >
-              {step.text}
-            </AppText>
-          </CheckRow>
-        );
-      })}
-    </Card>
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: !collapsed }}
+      accessibilityLabel={`${name} steps`}
+      android_ripple={{ color: colors.neutral.ripple.onLight }}
+      style={{
+        minHeight: 44,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.sm,
+        borderBottomWidth: collapsed ? 0 : 1,
+        borderBottomColor: colors.neutral.border.subtle,
+      }}
+    >
+      <AppText
+        tone={collapsed ? "secondary" : "primary"}
+        style={{ flex: 1, fontWeight: "600" }}
+      >
+        {name}
+      </AppText>
+      {!!collapsed && (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
+          {!!done && <Check size={16} color={theme.primary} strokeWidth={2.5} />}
+          <AppText variant="supporting" tone="secondary">
+            {stepCount === 1 ? "1 step" : `${stepCount} steps`}
+          </AppText>
+        </View>
+      )}
+      <ChevronDown
+        size={20}
+        color={colors.neutral.icon.muted}
+        strokeWidth={1.75}
+        style={{ transform: [{ rotate: collapsed ? "-90deg" : "0deg" }] }}
+      />
+    </Pressable>
   );
 }

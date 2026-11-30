@@ -39,6 +39,7 @@ function Highlighted({ text, query }: { text: string; query: string }) {
 
 type Props = {
   /** The ingredient row being typed in. */
+  componentIndex: number;
   index: number;
   catalog: Ingredient[];
   units: Unit[];
@@ -53,9 +54,9 @@ type Props = {
  * ending with "Add … as a new ingredient" when nothing matches exactly.
  * Renders nothing when there is nothing to suggest.
  */
-export function IngredientSuggestions({ index, catalog, units, style, onPick, onAddNew }: Props) {
+export function IngredientSuggestions({ componentIndex, index, catalog, units, style, onPick, onAddNew }: Props) {
   const { control } = useFormContext<RecipeFormValues>();
-  const name = useWatch({ control, name: `ingredients.${index}.ingredientName` });
+  const name = useWatch({ control, name: `components.${componentIndex}.ingredients.${index}.ingredientName` });
   const query = tidyName(name).toLowerCase();
   const exact = findIngredientByName(catalog, name);
   const matches = matchIngredients(catalog, query);

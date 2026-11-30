@@ -1,3 +1,5 @@
+// This file is required for Expo/React Native SQLite migrations - https://orm.drizzle.team/quick-sqlite/expo
+
 import journal from './meta/_journal.json';
 import m0000 from './0000_init.sql';
 import m0001 from './0001_seed_recipe_units.sql';
@@ -7,6 +9,7 @@ import m0004 from './0004_seed_recipe_tags.sql';
 import m0005 from './0005_add_recipe_folders.sql';
 import m0006 from './0006_add_recipe_colors.sql';
 import m0007 from './0007_seed_recipe_colors.sql';
+import m0008 from './0008_add_recipe_components.sql';
 
   export default {
     journal,
@@ -18,7 +21,8 @@ m0003,
 m0004,
 m0005,
 m0006,
-m0007
+m0007,
+m0008
     }
   }
   

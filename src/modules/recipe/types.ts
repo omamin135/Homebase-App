@@ -83,11 +83,22 @@ export type RecipeStep = {
   text: string;
 };
 
-export type Recipe = RecipeSummary & {
+/**
+ * A named part of a recipe ("Chicken", "Sauce") with its own lines and steps.
+ * A recipe without components is shown as one component with a null id and no name.
+ */
+export type RecipeComponent = {
+  id: string | null;
+  name: string;
   /** No stored order: the UI decides how to sort them. */
   ingredients: RecipeIngredientLine[];
   /** In display order. */
   steps: RecipeStep[];
+};
+
+export type Recipe = RecipeSummary & {
+  /** In display order. Always at least one; exactly one (unnamed) when the recipe has no components. */
+  components: RecipeComponent[];
 };
 
 // Raw values of the recipe form: everything the user types stays a string until
@@ -100,23 +111,35 @@ export type RecipeIngredientFormValues = {
   note: string;
 };
 
+export type RecipeComponentFormValues = {
+  /** Ignored while the form has only one component. */
+  name: string;
+  ingredients: RecipeIngredientFormValues[];
+  /** Objects rather than strings so react-hook-form's useFieldArray can track them. */
+  steps: { text: string }[];
+};
+
 export type RecipeFormValues = {
   name: string;
   description: string;
   servings: string;
-  ingredients: RecipeIngredientFormValues[];
-  /** Objects rather than strings so react-hook-form's useFieldArray can track them. */
-  steps: { text: string }[];
+  /** At least one. With one, the recipe is saved without components. */
+  components: RecipeComponentFormValues[];
   /** Selected tag names. A name not in the tag table yet is created on save. */
   tags: string[];
 };
 
-// Inline field errors. `ingredients` has one entry per form row, same order
-// (an empty object when that row is fine).
+// Inline field errors. `components` has one entry per form component and each
+// `ingredients` one per row, same order (an empty object when it is fine).
+export type RecipeComponentFormErrors = {
+  name?: string;
+  ingredients: { ingredientName?: string; quantity?: string }[];
+};
+
 export type RecipeFormErrors = {
   name?: string;
   servings?: string;
-  ingredients: { ingredientName?: string; quantity?: string }[];
+  components: RecipeComponentFormErrors[];
 };
 
 export type AddIngredientResult =
@@ -136,13 +159,20 @@ export type RecipeIngredientInput = {
   note: string;
 };
 
+export type RecipeComponentInput = {
+  /** Null only for the single entry of a recipe without components. */
+  name: string | null;
+  ingredients: RecipeIngredientInput[];
+  /** Step text in display order. */
+  steps: string[];
+};
+
 export type RecipeInput = {
   name: string;
   description: string;
   servings: number | null;
-  ingredients: RecipeIngredientInput[];
-  /** Step text in display order. */
-  steps: string[];
+  /** One entry with a null name (no components), or two or more named ones, in order. */
+  components: RecipeComponentInput[];
   /** Tag names (trimmed, no duplicates). Names not in the tag table are created. */
   tags: string[];
 };

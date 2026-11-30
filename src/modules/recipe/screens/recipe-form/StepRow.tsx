@@ -8,8 +8,16 @@ import { TextField } from '../../components/TextField';
 
 const theme = moduleTheme('recipe');
 
-// One instruction step: number badge, multi-line text and a remove button.
-export function StepRow({ index, onRemove }: { index: number; onRemove: () => void }) {
+// One instruction step (numbered within its component): number badge, multi-line text and a remove button.
+export function StepRow({
+  componentIndex,
+  index,
+  onRemove,
+}: {
+  componentIndex: number;
+  index: number;
+  onRemove: () => void;
+}) {
   const { control } = useFormContext<RecipeFormValues>();
   const number = index + 1;
 
@@ -32,7 +40,7 @@ export function StepRow({ index, onRemove }: { index: number; onRemove: () => vo
       </View>
       <Controller
         control={control}
-        name={`steps.${index}.text`}
+        name={`components.${componentIndex}.steps.${index}.text`}
         render={({ field }) => (
           <TextField
             label={`Step ${number}`}

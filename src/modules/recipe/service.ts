@@ -8,6 +8,9 @@ import type {
   FolderInput,
   Ingredient,
   Recipe,
+  RecipeComponentFormErrors,
+  RecipeComponentFormValues,
+  RecipeComponentInput,
   RecipeFormErrors,
   RecipeFormValues,
   RecipeInput,
@@ -33,9 +36,12 @@ export type BuildRecipeInputResult =
  * - A row with no name, quantity or note is a leftover blank row and is dropped.
  * - A row with a quantity or note but no name, or an unreadable quantity, is an error.
  * - Blank steps are dropped.
+ * - Components: a component with no name, ingredients or steps is dropped. If two
+ *   or more are left, each needs a name; if one is left, the recipe is saved
+ *   without components and its name is not kept.
  */
 export function buildRecipeInput(form: RecipeFormValues): BuildRecipeInputResult {
-  const errors: RecipeFormErrors = { ingredients: [] };
+  const errors: RecipeFormErrors = { components: [] };
 
   const name = tidy(form.name);
   if (!name) errors.name = 'Enter a recipe name';
@@ -50,30 +56,60 @@ export function buildRecipeInput(form: RecipeFormValues): BuildRecipeInputResult
     }
   }
 
-  const ingredients: RecipeIngredientInput[] = [];
-  for (const row of form.ingredients) {
-    const rowErrors: RecipeFormErrors['ingredients'][number] = {};
-    errors.ingredients.push(rowErrors);
+  // Each form component, validated; `hasContent` is false for a blank one.
+  const built = form.components.map((component) => {
+    const componentErrors: RecipeComponentFormErrors = { ingredients: [] };
+    errors.components.push(componentErrors);
 
-    const ingredientName = tidy(row.ingredientName);
-    const note = tidy(row.note);
-    const quantityText = row.quantity.trim();
-    if (!ingredientName && !quantityText && !note) continue;
+    const ingredients: RecipeIngredientInput[] = [];
+    let hasRows = false;
+    for (const row of component.ingredients) {
+      const rowErrors: RecipeComponentFormErrors['ingredients'][number] = {};
+      componentErrors.ingredients.push(rowErrors);
 
-    if (!ingredientName) rowErrors.ingredientName = 'Enter an ingredient';
-    const quantity = parseQuantity(quantityText);
-    if (!quantity.ok) rowErrors.quantity = 'Enter an amount like 2, 1.5 or 1 1/2';
+      const ingredientName = tidy(row.ingredientName);
+      const note = tidy(row.note);
+      const quantityText = row.quantity.trim();
+      if (!ingredientName && !quantityText && !note) continue;
+      hasRows = true;
 
-    if (ingredientName && quantity.ok) {
-      ingredients.push({ ingredientName, unitId: row.unitId, quantity: quantity.value, note });
+      if (!ingredientName) rowErrors.ingredientName = 'Enter an ingredient';
+      const quantity = parseQuantity(quantityText);
+      if (!quantity.ok) rowErrors.quantity = 'Enter an amount like 2, 1.5 or 1 1/2';
+
+      if (ingredientName && quantity.ok) {
+        ingredients.push({ ingredientName, unitId: row.unitId, quantity: quantity.value, note });
+      }
     }
+
+    const componentName = tidy(component.name);
+    const steps = component.steps.map((s) => s.text.trim()).filter((s) => s !== '');
+    return {
+      name: componentName,
+      ingredients,
+      steps,
+      errors: componentErrors,
+      hasContent: componentName !== '' || hasRows || steps.length > 0,
+    };
+  });
+
+  const kept = built.filter((c) => c.hasContent);
+  const grouped = kept.length > 1;
+  if (grouped) {
+    for (const c of kept) if (!c.name) c.errors.name = 'Name this component';
   }
 
   const hasErrors =
     !!errors.name ||
     !!errors.servings ||
-    errors.ingredients.some((e) => !!e.ingredientName || !!e.quantity);
+    errors.components.some(
+      (c) => !!c.name || c.ingredients.some((e) => !!e.ingredientName || !!e.quantity),
+    );
   if (hasErrors) return { ok: false, errors };
+
+  const components: RecipeComponentInput[] = grouped
+    ? kept.map((c) => ({ name: c.name, ingredients: c.ingredients, steps: c.steps }))
+    : [{ name: null, ingredients: kept[0]?.ingredients ?? [], steps: kept[0]?.steps ?? [] }];
 
   return {
     ok: true,
@@ -81,10 +117,18 @@ export function buildRecipeInput(form: RecipeFormValues): BuildRecipeInputResult
       name,
       description: form.description.trim(),
       servings,
-      ingredients,
-      steps: form.steps.map((s) => s.text.trim()).filter((s) => s !== ''),
+      components,
       tags: uniqueTagNames(form.tags),
     },
+  };
+}
+
+/** A blank component for the form: one empty ingredient row and one empty step. */
+export function emptyComponentForm(): RecipeComponentFormValues {
+  return {
+    name: '',
+    ingredients: [{ ingredientName: '', unitId: null, quantity: '', note: '' }],
+    steps: [{ text: '' }],
   };
 }
 
@@ -105,14 +149,13 @@ export function uniqueTagNames(names: string[]): string[] {
 /** Whether two tag names are the same tag (trimmed, case-insensitive). */
 export const sameTagName = (a: string, b: string) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
 
-/** A blank form for a new recipe: one empty ingredient row, one empty step, no tags. */
+/** A blank form for a new recipe: no components (one unnamed blank one), no tags. */
 export function emptyRecipeForm(): RecipeFormValues {
   return {
     name: '',
     description: '',
     servings: '',
-    ingredients: [{ ingredientName: '', unitId: null, quantity: '', note: '' }],
-    steps: [{ text: '' }],
+    components: [emptyComponentForm()],
     tags: [],
   };
 }
@@ -123,13 +166,16 @@ export function recipeToFormValues(recipe: Recipe): RecipeFormValues {
     name: recipe.name,
     description: recipe.description,
     servings: recipe.servings === null ? '' : String(recipe.servings),
-    ingredients: recipe.ingredients.map((line) => ({
-      ingredientName: line.ingredient.name,
-      unitId: line.unit?.id ?? null,
-      quantity: formatQuantity(line.quantity),
-      note: line.note,
+    components: recipe.components.map((component) => ({
+      name: component.name,
+      ingredients: component.ingredients.map((line) => ({
+        ingredientName: line.ingredient.name,
+        unitId: line.unit?.id ?? null,
+        quantity: formatQuantity(line.quantity),
+        note: line.note,
+      })),
+      steps: component.steps.map((s) => ({ text: s.text })),
     })),
-    steps: recipe.steps.map((s) => ({ text: s.text })),
     tags: recipe.tags.map((t) => t.name),
   };
 }

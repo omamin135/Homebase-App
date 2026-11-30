@@ -5,6 +5,7 @@ import { ColorId } from './color-ids';
 import { nextColorId } from './colors';
 import {
   recipeColor,
+  recipeComponent,
   recipeFolder,
   recipeFolderTag,
   recipeIngredient,
@@ -22,6 +23,7 @@ import type {
   FolderInput,
   Ingredient,
   Recipe,
+  RecipeComponent,
   RecipeInput,
   RecipeSummary,
   Tag,
@@ -35,11 +37,11 @@ export interface RecipeRepository {
   /** All recipes with their tags (alphabetical), newest first. */
   listRecipes(): Promise<RecipeSummary[]>;
 
-  /** One recipe with its ingredient lines, steps (in step order) and tags (alphabetical), or null. */
+  /** One recipe with its components (each with its lines and steps, in order) and tags (alphabetical), or null. */
   getRecipe(id: string): Promise<Recipe | null>;
 
   /**
-   * Creates (no `id`) or replaces (`id`) a recipe with all its ingredient lines,
+   * Creates (no `id`) or replaces (`id`) a recipe with all its components, ingredient lines,
    * steps and tags, in one transaction. Ingredient names not yet in the catalog are
    * created in the same transaction (matched by trimmed, case-insensitive name),
    * with `DefaultUnitId` set to the unit of the line that created them (null if
@@ -50,7 +52,7 @@ export interface RecipeRepository {
   saveRecipe(input: RecipeInput, id?: string): Promise<string>;
 
   /**
-   * Permanently deletes a recipe with its ingredient lines, steps and tag links (they
+   * Permanently deletes a recipe with its components, ingredient lines, steps and tag links (they
    * cascade). Catalog ingredients are kept. Throws if the recipe does not exist.
    */
   deleteRecipe(id: string): Promise<void>;
@@ -156,10 +158,16 @@ export const sqliteRecipeRepository: RecipeRepository = {
       .where(eq(recipeRecipeIngredient.recipeId, id));
 
     const stepRows = await db
-      .select({ id: recipeStep.id, text: recipeStep.text })
+      .select({ id: recipeStep.id, text: recipeStep.text, componentId: recipeStep.componentId })
       .from(recipeStep)
       .where(eq(recipeStep.recipeId, id))
       .orderBy(asc(recipeStep.sortOrder));
+
+    const componentRows = await db
+      .select({ id: recipeComponent.id, name: recipeComponent.name })
+      .from(recipeComponent)
+      .where(eq(recipeComponent.recipeId, id))
+      .orderBy(asc(recipeComponent.sortOrder));
 
     const tagRows = await db
       .select({ id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
@@ -168,16 +176,38 @@ export const sqliteRecipeRepository: RecipeRepository = {
       .where(eq(recipeRecipeTag.recipeId, id))
       .orderBy(sql`${recipeTag.name} collate nocase`);
 
-    return {
-      ...recipe,
-      ingredients: lineRows.map((r) => ({
+    const lines = lineRows.map((r) => ({
+      componentId: r.line.componentId,
+      line: {
         id: r.line.id,
         ingredient: toIngredient(r.ingredient),
         unit: r.unit && toUnit(r.unit),
         quantity: r.line.quantity,
         note: r.line.note,
-      })),
-      steps: stepRows,
+      },
+    }));
+    const steps = stepRows.map((s) => ({ componentId: s.componentId, step: { id: s.id, text: s.text } }));
+
+    // No components: one unnamed group holding everything. Otherwise one group per
+    // component; a line or step without one (shouldn't happen) joins the first.
+    const groups: RecipeComponent[] =
+      componentRows.length === 0
+        ? [{ id: null, name: '', ingredients: lines.map((l) => l.line), steps: steps.map((s) => s.step) }]
+        : componentRows.map((c, index) => {
+            const belongs = (componentId: string | null) =>
+              componentId === c.id ||
+              (index === 0 && !componentRows.some((other) => other.id === componentId));
+            return {
+              id: c.id,
+              name: c.name,
+              ingredients: lines.filter((l) => belongs(l.componentId)).map((l) => l.line),
+              steps: steps.filter((s) => belongs(s.componentId)).map((s) => s.step),
+            };
+          });
+
+    return {
+      ...recipe,
+      components: groups,
       tags: tagRows.map((t) => ({ ...t, colorId: colorOrDefault(t.colorId) })),
     };
   },
@@ -213,7 +243,29 @@ export const sqliteRecipeRepository: RecipeRepository = {
         recipeId = id;
         await tx.delete(recipeRecipeIngredient).where(eq(recipeRecipeIngredient.recipeId, id));
         await tx.delete(recipeStep).where(eq(recipeStep.recipeId, id));
+        await tx.delete(recipeComponent).where(eq(recipeComponent.recipeId, id));
         await tx.delete(recipeRecipeTag).where(eq(recipeRecipeTag.recipeId, id));
+      }
+
+      // Components: none (one unnamed entry), or two or more named ones.
+      const grouped = input.components.length > 1;
+      if (input.components.some((c) => (c.name === null || c.name.trim() === '') === grouped)) {
+        throw new Error('Components must all be named, or the recipe must have just one unnamed part');
+      }
+      const componentIds: (string | null)[] = [];
+      for (const [index, component] of input.components.entries()) {
+        if (!grouped) {
+          componentIds.push(null);
+          continue;
+        }
+        const base = newRowBase();
+        await tx.insert(recipeComponent).values({
+          ...base,
+          recipeId,
+          name: (component.name ?? '').trim(),
+          sortOrder: index,
+        });
+        componentIds.push(base.id);
       }
 
       // 2. Ingredient lines. Look names up in the catalog (matched in JS so the
@@ -227,7 +279,10 @@ export const sqliteRecipeRepository: RecipeRepository = {
       for (const row of existing) catalog.set(catalogKey(row.name), row.id);
 
       const lineValues: (typeof recipeRecipeIngredient.$inferInsert)[] = [];
-      for (const line of input.ingredients) {
+      const lineInputs = input.components.flatMap((c, index) =>
+        c.ingredients.map((line) => ({ line, componentId: componentIds[index] })),
+      );
+      for (const { line, componentId } of lineInputs) {
         const ingredientName = line.ingredientName.trim();
         if (!ingredientName) throw new Error('Every ingredient needs a name');
 
@@ -251,17 +306,21 @@ export const sqliteRecipeRepository: RecipeRepository = {
           unitId: line.unitId,
           quantity: line.quantity,
           note: line.note.trim(),
+          componentId,
         });
       }
       if (lineValues.length > 0) await tx.insert(recipeRecipeIngredient).values(lineValues);
 
-      // 3. Steps, in the order given.
-      const stepValues = input.steps.map((text, index) => ({
-        ...newRowBase(),
-        recipeId,
-        sortOrder: index,
-        text: text.trim(),
-      }));
+      // 3. Steps, in the order given; SortOrder counts within each component.
+      const stepValues = input.components.flatMap((c, componentIndex) =>
+        c.steps.map((text, index) => ({
+          ...newRowBase(),
+          recipeId,
+          componentId: componentIds[componentIndex],
+          sortOrder: index,
+          text: text.trim(),
+        })),
+      );
       if (stepValues.length > 0) await tx.insert(recipeStep).values(stepValues);
 
       // 4. Tags, by name, matched like ingredient names; missing tags are created.

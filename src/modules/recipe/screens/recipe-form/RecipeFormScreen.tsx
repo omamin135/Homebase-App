@@ -6,23 +6,25 @@ import { moduleTheme, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Button } from '../../../../core/ui/components/Button';
 import { Card } from '../../../../core/ui/components/Card';
+import { ConfirmDialog } from '../../../../core/ui/components/ConfirmDialog';
 import { Screen } from '../../../../core/ui/components/Screen';
 import { RecipeIcon } from '../../components/RecipeIcon';
 import { TextField } from '../../components/TextField';
 import { useRecipeForm } from '../../hooks/useRecipeForm';
 import { useRecipeLookups } from '../../hooks/useRecipeLookups';
 import { useSaveRecipe } from '../../hooks/useSaveRecipe';
-import type { Ingredient, RecipeFormValues } from '../../types';
-import { AddRowButton } from './AddRowButton';
-import { IngredientRow, type ViewRef } from './IngredientRow';
+import { emptyComponentForm } from '../../service';
+import type { Ingredient, RecipeComponentFormValues, RecipeFormValues } from '../../types';
+import { AddComponentButton } from './AddComponentButton';
+import { ComponentHeader } from './ComponentHeader';
+import { ComponentIngredientsCard, ComponentStepsCard, EMPTY_INGREDIENT } from './ComponentCards';
+import type { ViewRef } from './IngredientRow';
 import { IngredientSuggestions } from './IngredientSuggestions';
 import { recipeFormResolver } from './recipeFormResolver';
-import { StepRow } from './StepRow';
 import { TagPicker } from './TagPicker';
 import { UnitSheet } from './UnitSheet';
 
 const theme = moduleTheme('recipe');
-const EMPTY_INGREDIENT = { ingredientName: '', unitId: null, quantity: '', note: '' };
 
 /** A part of the recipe that can be edited on its own from the detail screen. */
 export type RecipeSection = 'details' | 'ingredients' | 'steps';
@@ -34,9 +36,15 @@ const EDIT_TITLES: Record<RecipeSection, string> = {
   steps: 'Edit steps',
 };
 
-// Where the suggestion list floats: under the name field of row `index`,
-// in coordinates of the form container.
-type SuggestionAnchor = { index: number; top: number; left: number; width: number };
+// An ingredient row: which component, and which line in it.
+type RowRef = { componentIndex: number; index: number };
+
+// Where the suggestion list floats: under the name field of a row, in
+// coordinates of the form container.
+type SuggestionAnchor = RowRef & { top: number; left: number; width: number };
+
+const sameRow = (a: RowRef | null, b: RowRef) =>
+  a !== null && a.componentIndex === b.componentIndex && a.index === b.index;
 
 /** /recipe/new: the whole form for a new recipe. */
 export function NewRecipeScreen() {
@@ -78,6 +86,23 @@ function RecipeFormScreen({ recipeId, section }: Props) {
 
 type FormProps = Props & { title: string; initialValues: RecipeFormValues };
 
+// Ingredient rows and steps a component has that are not blank, for the remove confirm.
+function contentCounts(component: RecipeComponentFormValues) {
+  const ingredients = component.ingredients.filter(
+    (r) => r.ingredientName.trim() || r.quantity.trim() || r.note.trim(),
+  ).length;
+  const steps = component.steps.filter((s) => s.text.trim()).length;
+  return { ingredients, steps };
+}
+
+function removeMessage(name: string, { ingredients, steps }: { ingredients: number; steps: number }) {
+  const parts = [
+    ingredients > 0 ? (ingredients === 1 ? '1 ingredient' : `${ingredients} ingredients`) : '',
+    steps > 0 ? (steps === 1 ? '1 step' : `${steps} steps`) : '',
+  ].filter(Boolean);
+  return { name: name.trim() || 'This component', contents: parts.join(' and ') };
+}
+
 function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
   const router = useRouter();
   const shows = (s: RecipeSection) => section === undefined || section === s;
@@ -85,16 +110,16 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
   // A list being edited starts with one blank row if it is empty.
   const [defaultValues] = useState<RecipeFormValues>(() => ({
     ...initialValues,
-    ingredients:
-      initialValues.ingredients.length === 0 && shows('ingredients')
-        ? [EMPTY_INGREDIENT]
-        : initialValues.ingredients,
-    steps: initialValues.steps.length === 0 && shows('steps') ? [{ text: '' }] : initialValues.steps,
+    components: initialValues.components.map((c) => ({
+      ...c,
+      ingredients: c.ingredients.length === 0 && shows('ingredients') ? [EMPTY_INGREDIENT] : c.ingredients,
+      steps: c.steps.length === 0 && shows('steps') ? [{ text: '' }] : c.steps,
+    })),
   }));
   const form = useForm<RecipeFormValues>({ defaultValues, resolver: recipeFormResolver });
   const { control, handleSubmit, getValues, setValue, formState } = form;
-  const ingredients = useFieldArray({ control, name: 'ingredients' });
-  const steps = useFieldArray({ control, name: 'steps' });
+  const components = useFieldArray({ control, name: 'components' });
+  const grouped = components.fields.length > 1;
 
   const lookups = useRecipeLookups();
   const catalog = lookups.data?.ingredients ?? [];
@@ -103,8 +128,10 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
   const tags = lookups.data?.tags ?? [];
 
   const { save, saving } = useSaveRecipe();
-  // Index of the ingredient row whose unit is being picked, or null when the sheet is closed.
-  const [unitRow, setUnitRow] = useState<number | null>(null);
+  // The ingredient row whose unit is being picked, or null when the sheet is closed.
+  const [unitRow, setUnitRow] = useState<RowRef | null>(null);
+  // The component waiting for the remove confirm, or null.
+  const [removing, setRemoving] = useState<number | null>(null);
 
   // The suggestion list is drawn here, over the whole form, rather than inside
   // its row: Android only delivers taps inside a view's bounds, so a list that
@@ -112,29 +139,52 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
   const formRef = useRef<ViewRef>(null);
   const [suggestions, setSuggestions] = useState<SuggestionAnchor | null>(null);
   const revalidate = { shouldDirty: true, shouldValidate: formState.isSubmitted };
+  const rowPath = (row: RowRef) => `components.${row.componentIndex}.ingredients.${row.index}` as const;
 
-  const openSuggestions = (index: number, anchor: ViewRef) => {
+  const openSuggestions = (row: RowRef, anchor: ViewRef) => {
     const container = formRef.current;
     if (!container) return;
     anchor.measureLayout(container, (left, top, width, height) =>
-      setSuggestions({ index, left, width, top: top + height + spacing.xs }),
+      setSuggestions({ ...row, left, width, top: top + height + spacing.xs }),
     );
   };
-  const closeSuggestions = (index: number) =>
-    setSuggestions((current) => (current?.index === index ? null : current));
+  const closeSuggestions = (row: RowRef) =>
+    setSuggestions((current) => (sameRow(current, row) ? null : current));
 
-  const pickIngredient = (index: number, ingredient: Ingredient) => {
-    setValue(`ingredients.${index}.ingredientName`, ingredient.name, revalidate);
-    if (ingredient.defaultUnitId && !getValues(`ingredients.${index}.unitId`)) {
-      setValue(`ingredients.${index}.unitId`, ingredient.defaultUnitId, revalidate);
+  const pickIngredient = (row: RowRef, ingredient: Ingredient) => {
+    setValue(`${rowPath(row)}.ingredientName`, ingredient.name, revalidate);
+    if (ingredient.defaultUnitId && !getValues(`${rowPath(row)}.unitId`)) {
+      setValue(`${rowPath(row)}.unitId`, ingredient.defaultUnitId, revalidate);
     }
     setSuggestions(null);
     Keyboard.dismiss();
   };
-  const addAsNewIngredient = (index: number, name: string) => {
-    setValue(`ingredients.${index}.ingredientName`, name, revalidate);
+  const addAsNewIngredient = (row: RowRef, name: string) => {
+    setValue(`${rowPath(row)}.ingredientName`, name, revalidate);
     setSuggestions(null);
     Keyboard.dismiss();
+  };
+
+  // The first tap keeps the existing lines as the first component (still to be
+  // named) and adds an empty second one; later taps add one more.
+  const addComponent = () => {
+    setSuggestions(null);
+    components.append(emptyComponentForm());
+  };
+  const moveComponent = (from: number, to: number) => {
+    setSuggestions(null);
+    components.move(from, to);
+  };
+  const removeComponent = (index: number) => {
+    setSuggestions(null);
+    setRemoving(null);
+    components.remove(index);
+  };
+  // A component with something in it asks first; an empty one just goes.
+  const askRemoveComponent = (index: number) => {
+    const counts = contentCounts(getValues(`components.${index}`));
+    if (counts.ingredients === 0 && counts.steps === 0) removeComponent(index);
+    else setRemoving(index);
   };
 
   const onSubmit = async (values: RecipeFormValues) => {
@@ -152,6 +202,24 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
       router.replace(`/recipe/${outcome.id}`);
     }
   };
+
+  // In the full form the components are named in the ingredients section; the
+  // steps cards then just repeat the name.
+  const header = (componentIndex: number, editable: boolean) =>
+    grouped ? (
+      <ComponentHeader
+        componentIndex={componentIndex}
+        componentCount={components.fields.length}
+        editable={editable}
+        onMove={(to) => moveComponent(componentIndex, to)}
+        onRemove={() => askRemoveComponent(componentIndex)}
+      />
+    ) : null;
+
+  const removingSummary =
+    removing === null
+      ? null
+      : removeMessage(getValues(`components.${removing}.name`) ?? '', contentCounts(getValues(`components.${removing}`)));
 
   return (
     <FormProvider {...form}>
@@ -217,38 +285,32 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
             </Card>
           )}
 
-          {shows('ingredients') && (
-            <Card style={{ gap: 0 }}>
-              <AppText variant="sectionHeading" style={{ marginBottom: spacing.md }}>
-                Ingredients
-              </AppText>
-              {ingredients.fields.map((field, index) => (
-                <IngredientRow
-                  key={field.id}
-                  index={index}
-                  catalog={catalog}
-                  units={units}
-                  onRemove={() => {
-                    setSuggestions(null);
-                    ingredients.remove(index);
-                  }}
-                  onChooseUnit={() => setUnitRow(index)}
-                  onOpenSuggestions={(anchor) => openSuggestions(index, anchor)}
-                  onCloseSuggestions={() => closeSuggestions(index)}
-                />
-              ))}
-              <AddRowButton label="Add ingredient" onPress={() => ingredients.append(EMPTY_INGREDIENT)} />
-            </Card>
-          )}
+          {shows('ingredients') &&
+            components.fields.map((field, componentIndex) => (
+              <ComponentIngredientsCard
+                key={field.id}
+                componentIndex={componentIndex}
+                header={header(componentIndex, true)}
+                catalog={catalog}
+                units={units}
+                onChooseUnit={(index) => setUnitRow({ componentIndex, index })}
+                onOpenSuggestions={(index, anchor) => openSuggestions({ componentIndex, index }, anchor)}
+                onCloseSuggestions={(index) => closeSuggestions({ componentIndex, index })}
+                onRowRemoved={() => setSuggestions(null)}
+              />
+            ))}
+          {shows('ingredients') && <AddComponentButton firstSplit={!grouped} onPress={addComponent} />}
 
-          {shows('steps') && (
-            <Card style={{ gap: spacing.lg }}>
-              <AppText variant="sectionHeading">Steps</AppText>
-              {steps.fields.map((field, index) => (
-                <StepRow key={field.id} index={index} onRemove={() => steps.remove(index)} />
-              ))}
-              <AddRowButton label="Add step" onPress={() => steps.append({ text: '' })} />
-            </Card>
+          {shows('steps') &&
+            components.fields.map((field, componentIndex) => (
+              <ComponentStepsCard
+                key={field.id}
+                componentIndex={componentIndex}
+                header={header(componentIndex, !shows('ingredients'))}
+              />
+            ))}
+          {shows('steps') && !shows('ingredients') && (
+            <AddComponentButton firstSplit={!grouped} onPress={addComponent} />
           )}
 
           <Button
@@ -261,12 +323,13 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
           {/* Last child, so it draws over the cards below the row being typed in. */}
           {suggestions !== null && (
             <IngredientSuggestions
+              componentIndex={suggestions.componentIndex}
               index={suggestions.index}
               catalog={catalog}
               units={units}
               style={{ top: suggestions.top, left: suggestions.left, width: suggestions.width }}
-              onPick={(ingredient) => pickIngredient(suggestions.index, ingredient)}
-              onAddNew={(name) => addAsNewIngredient(suggestions.index, name)}
+              onPick={(ingredient) => pickIngredient(suggestions, ingredient)}
+              onAddNew={(name) => addAsNewIngredient(suggestions, name)}
             />
           )}
         </View>
@@ -275,12 +338,32 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
           visible={unitRow !== null}
           units={units}
           unitKinds={unitKinds}
-          selectedUnitId={unitRow === null ? null : getValues(`ingredients.${unitRow}.unitId`)}
+          selectedUnitId={unitRow === null ? null : getValues(`${rowPath(unitRow)}.unitId`)}
           onSelect={(unitId) => {
-            if (unitRow !== null) setValue(`ingredients.${unitRow}.unitId`, unitId, revalidate);
+            if (unitRow !== null) setValue(`${rowPath(unitRow)}.unitId`, unitId, revalidate);
             setUnitRow(null);
           }}
           onClose={() => setUnitRow(null)}
+        />
+
+        <ConfirmDialog
+          visible={removing !== null}
+          title="Remove this component?"
+          message={
+            <>
+              <AppText tone="secondary" style={{ fontWeight: 'bold' }}>
+                {removingSummary?.name ?? ''}
+              </AppText>
+              {removingSummary?.contents ? ` and its ${removingSummary.contents}` : ''} will be removed from
+              the recipe when you save.
+            </>
+          }
+          confirmLabel="Remove"
+          destructive
+          onConfirm={() => {
+            if (removing !== null) removeComponent(removing);
+          }}
+          onCancel={() => setRemoving(null)}
         />
       </Screen>
     </FormProvider>

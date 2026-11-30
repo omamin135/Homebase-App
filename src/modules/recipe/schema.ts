@@ -41,6 +41,8 @@ export const recipeRecipeIngredient = baseTable(
     unitId: text('UnitId').references(() => recipeUnit.id),
     quantity: real('Quantity'),
     note: text('Note').notNull().default(''),
+    // Null when the recipe has no components. Added later, so it is nullable (SQLite).
+    componentId: text('ComponentId').references(() => recipeComponent.id, { onDelete: 'cascade' }),
   },
   (t) => [index('Recipe_RecipeIngredient_RecipeId_idx').on(t.recipeId)],
 );
@@ -53,6 +55,8 @@ export const recipeStep = baseTable(
       .references(() => recipeRecipe.id, { onDelete: 'cascade' }),
     sortOrder: integer('SortOrder').notNull(),
     text: text('Text').notNull(),
+    // Null when the recipe has no components. SortOrder counts within a component.
+    componentId: text('ComponentId').references(() => recipeComponent.id, { onDelete: 'cascade' }),
   },
   (t) => [index('Recipe_Step_RecipeId_idx').on(t.recipeId)],
 );
@@ -112,3 +116,18 @@ export const recipeFolderTag = baseTable(
 export const recipeColor = baseTable('Recipe_Color', {
   name: text('Name').notNull(),
 });
+
+// A named part of a recipe ("Chicken", "Sauce") with its own ingredient lines and
+// steps. A recipe has either no components (its lines and steps have no ComponentId)
+// or two or more, and then every line and step belongs to one.
+export const recipeComponent = baseTable(
+  'Recipe_Component',
+  {
+    recipeId: text('RecipeId')
+      .notNull()
+      .references(() => recipeRecipe.id, { onDelete: 'cascade' }),
+    name: text('Name').notNull(),
+    sortOrder: integer('SortOrder').notNull(),
+  },
+  (t) => [index('Recipe_Component_RecipeId_idx').on(t.recipeId)],
+);

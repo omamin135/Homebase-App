@@ -12,6 +12,7 @@ import { TextField } from '../../components/TextField';
 export type ViewRef = ComponentRef<typeof View>;
 
 type Props = {
+  componentIndex: number;
   index: number;
   catalog: Ingredient[];
   units: Unit[];
@@ -29,6 +30,7 @@ type Props = {
  * the row has none.
  */
 export function IngredientRow({
+  componentIndex,
   index,
   catalog,
   units,
@@ -38,11 +40,11 @@ export function IngredientRow({
   onCloseSuggestions,
 }: Props) {
   const { control, setValue, formState } = useFormContext<RecipeFormValues>();
-  const name = useWatch({ control, name: `ingredients.${index}.ingredientName` });
-  const unitId = useWatch({ control, name: `ingredients.${index}.unitId` });
+  const name = useWatch({ control, name: `components.${componentIndex}.ingredients.${index}.ingredientName` });
+  const unitId = useWatch({ control, name: `components.${componentIndex}.ingredients.${index}.unitId` });
   const nameAnchor = useRef<ViewRef>(null);
 
-  const rowErrors = formState.errors.ingredients?.[index];
+  const rowErrors = formState.errors.components?.[componentIndex]?.ingredients?.[index];
   const unit = units.find((u) => u.id === unitId);
 
   const openSuggestions = () => {
@@ -62,7 +64,7 @@ export function IngredientRow({
         <View ref={nameAnchor} collapsable={false} style={{ flex: 1 }}>
           <Controller
             control={control}
-            name={`ingredients.${index}.ingredientName`}
+            name={`components.${componentIndex}.ingredients.${index}.ingredientName`}
             render={({ field }) => (
               <TextField
                 label="Ingredient"
@@ -78,7 +80,7 @@ export function IngredientRow({
                   onCloseSuggestions();
                   const exact = findIngredientByName(catalog, name);
                   if (exact?.defaultUnitId && !unitId) {
-                    setValue(`ingredients.${index}.unitId`, exact.defaultUnitId, {
+                    setValue(`components.${componentIndex}.ingredients.${index}.unitId`, exact.defaultUnitId, {
                       shouldDirty: true,
                       shouldValidate: formState.isSubmitted,
                     });
@@ -101,7 +103,7 @@ export function IngredientRow({
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Controller
           control={control}
-          name={`ingredients.${index}.quantity`}
+          name={`components.${componentIndex}.ingredients.${index}.quantity`}
           render={({ field }) => (
             <TextField
               label="Amount"
@@ -145,7 +147,7 @@ export function IngredientRow({
 
         <Controller
           control={control}
-          name={`ingredients.${index}.note`}
+          name={`components.${componentIndex}.ingredients.${index}.note`}
           render={({ field }) => (
             <TextField
               label="Note"
