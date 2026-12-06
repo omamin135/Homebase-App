@@ -7,25 +7,27 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Screen } from '../components/Screen';
 
 export function SettingsScreen() {
-  const { status, message, exportBackup } = useExportBackup();
+  const { status, message, savedTo, saveToDevice, share } = useExportBackup();
   const restore = useRestoreBackup();
+  const working = status === 'working';
 
   return (
     <Screen title="Settings">
       <Card>
         <AppText variant="sectionHeading">Backup</AppText>
         <AppText variant="supporting" tone="secondary">
-          Export a copy of all your data. Choose where to save it from the share menu, for example
-          Drive or Files.
+          Export a copy of all your data. Save it to a folder on this phone, or share it to Drive or
+          another app.
         </AppText>
         <Button
-          label={status === 'working' ? 'Preparing…' : 'Export database'}
-          onPress={exportBackup}
-          disabled={status === 'working'}
+          label={working ? 'Preparing…' : 'Save to device'}
+          onPress={saveToDevice}
+          disabled={working}
         />
+        <Button label="Share" variant="secondary" onPress={share} disabled={working} />
         {status === 'done' && (
           <AppText variant="supporting" tone="secondary">
-            Exported {message}
+            {savedTo === 'device' ? 'Saved' : 'Exported'} {message}
           </AppText>
         )}
         {status === 'error' && (
