@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
-import { colors, moduleTheme, radius, spacing, typography } from '../../../core/theme';
-import { AppText } from '../../../core/ui/components/AppText';
+import { colors, radius, spacing, typography } from '../../theme';
+import { AppText } from './AppText';
 
-const theme = moduleTheme('recipe');
 
 type Props = Omit<TextInputProps, 'style'> & {
   label: string;
+  /** Module primary: the border colour while focused. */
+  accent: string;
   /** Hide the visible label; screen readers still announce it. */
   hideLabel?: boolean;
   /** A message is shown under the field; `true` only marks the border. */
@@ -15,12 +16,12 @@ type Props = Omit<TextInputProps, 'style'> & {
 };
 
 // Label, input and inline error. The border turns the module accent while focused.
-export function TextField({ label, hideLabel, error, style, multiline, onFocus, onBlur, ...rest }: Props) {
+export function TextField({ label, accent, hideLabel, error, style, multiline, onFocus, onBlur, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
   const borderColor = error
     ? colors.semantic.danger.primary
     : focused
-      ? theme.primary
+      ? accent
       : colors.neutral.border.subtle;
 
   return (

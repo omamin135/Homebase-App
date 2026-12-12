@@ -5,7 +5,7 @@ import { colors, moduleTheme, radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Button } from '../../../../core/ui/components/Button';
 import { TagChip } from '../../components/TagChip';
-import { TextField } from '../../components/TextField';
+import { TextField } from '../../../../core/ui/components/TextField';
 import { nextColorId } from '../../colors';
 import { sameTagName } from '../../service';
 import type { Tag } from '../../types';
@@ -107,6 +107,7 @@ export function TagPicker({ tags, value, onChange }: Props) {
       {!!adding && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <TextField
+            accent={theme.primary}
             label="New tag"
             hideLabel
             placeholder="e.g. Grilling"

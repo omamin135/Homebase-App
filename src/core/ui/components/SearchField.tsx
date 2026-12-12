@@ -3,16 +3,17 @@ import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { colors, moduleTheme, radius, spacing, typography } from '../../../core/theme';
-import { AppText } from '../../../core/ui/components/AppText';
+import { colors, radius, spacing, typography } from '../../theme';
+import { AppText } from './AppText';
 
-const theme = moduleTheme('recipe');
 const FILTER_WIDTH = 48;
 
 type Props = {
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
+  /** Module accent set: focus border, and the active filter button's tint and badge. */
+  accent: { primary: string; container: string };
   /** Shows a filter button at the right end of the field. */
   onFilter?: () => void;
   /** Number of active filters: tints the filter button and shows a count badge. */
@@ -22,7 +23,7 @@ type Props = {
 // Search input with a leading search icon and a clear button once there is text,
 // and optionally a filter button at its right end. Same fill, border and focus
 // treatment as the text fields.
-export function SearchField({ value, onChangeText, placeholder, onFilter, filterCount = 0 }: Props) {
+export function SearchField({ value, onChangeText, placeholder, accent, onFilter, filterCount = 0 }: Props) {
   const [focused, setFocused] = useState(false);
   const hasFilter = onFilter !== undefined;
   const filtering = filterCount > 0;
@@ -51,7 +52,7 @@ export function SearchField({ value, onChangeText, placeholder, onFilter, filter
             color: colors.neutral.text.primary,
             backgroundColor: focused ? colors.neutral.surface.primary : colors.neutral.background.secondary,
             borderWidth: 1,
-            borderColor: focused ? theme.primary : colors.neutral.border.subtle,
+            borderColor: focused ? accent.primary : colors.neutral.border.subtle,
             borderRadius: radius.md,
           },
         ]}
@@ -95,14 +96,14 @@ export function SearchField({ value, onChangeText, placeholder, onFilter, filter
             borderTopRightRadius: radius.md,
             borderBottomRightRadius: radius.md,
             overflow: 'hidden',
-            backgroundColor: filtering ? theme.container : 'transparent',
+            backgroundColor: filtering ? accent.container : 'transparent',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
           <SlidersHorizontal
             size={20}
-            color={filtering ? theme.primary : colors.neutral.text.primary}
+            color={filtering ? accent.primary : colors.neutral.text.primary}
             strokeWidth={1.75}
           />
           {!!filtering && (
@@ -115,7 +116,7 @@ export function SearchField({ value, onChangeText, placeholder, onFilter, filter
                 height: 16,
                 paddingHorizontal: 4,
                 borderRadius: radius.pill,
-                backgroundColor: theme.primary,
+                backgroundColor: accent.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}

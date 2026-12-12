@@ -4,10 +4,12 @@ import Trash2 from 'lucide-react-native/icons/trash-2';
 import type { ReactNode } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
-import { colors, radius, spacing } from '../../../../core/theme';
+import { colors, moduleTheme, radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
-import { TextField } from '../../components/TextField';
+import { TextField } from '../../../../core/ui/components/TextField';
 import type { RecipeFormValues } from '../../types';
+
+const theme = moduleTheme('recipe');
 
 type Props = {
   componentIndex: number;
@@ -47,6 +49,7 @@ export function ComponentHeader({ componentIndex, componentCount, editable, onMo
           name={`components.${componentIndex}.name`}
           render={({ field }) => (
             <TextField
+              accent={theme.primary}
               label="Component"
               placeholder="e.g. Sauce"
               value={field.value}

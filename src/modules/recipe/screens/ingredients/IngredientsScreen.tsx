@@ -11,7 +11,7 @@ import { useRecipeLookups } from '../../hooks/useRecipeLookups';
 import { findIngredientByName, searchIngredients } from '../../service';
 import type { Ingredient } from '../../types';
 import { AddIngredientSheet } from './AddIngredientSheet';
-import { SearchField } from '../../components/SearchField';
+import { SearchField } from '../../../../core/ui/components/SearchField';
 
 const theme = moduleTheme('recipe');
 
@@ -42,7 +42,7 @@ export function IngredientsScreen() {
       title="Ingredients"
       back
       trailing={<RecipeIcon />}
-      subheader={<SearchField value={query} onChangeText={setQuery} placeholder="Search ingredients" />}
+      subheader={<SearchField value={query} onChangeText={setQuery} placeholder="Search ingredients" accent={theme} />}
     >
       {!searching && (
         <Button label="Add ingredient" color={theme.primary} onPress={() => setAdding({ name: '' })} />

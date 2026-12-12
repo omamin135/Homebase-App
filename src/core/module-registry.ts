@@ -1,6 +1,7 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import ChefHat from 'lucide-react-native/icons/chef-hat';
+import Contact from 'lucide-react-native/icons/contact';
 import type { ModuleKey } from './theme';
 
 export type ModuleDefinition = {
@@ -25,5 +26,13 @@ export const moduleRegistry: ModuleDefinition[] = [
     icon: ChefHat,
     route: '/recipe',
     description: 'Save and browse your recipes',
+  },
+  {
+    id: 'card',
+    name: 'Cards',
+    theme: 'card',
+    icon: Contact,
+    route: '/card',
+    description: 'Business cards you have collected',
   },
 ];

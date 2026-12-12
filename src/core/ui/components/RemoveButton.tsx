@@ -1,6 +1,6 @@
 import X from 'lucide-react-native/icons/x';
 import { Pressable } from 'react-native';
-import { colors, radius } from '../../../../core/theme';
+import { colors, radius } from '../../theme';
 
 // Round 44dp "remove" button with a muted X, used at the end of form rows.
 export function RemoveButton({ label, onPress }: { label: string; onPress: () => void }) {

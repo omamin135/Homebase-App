@@ -1,5 +1,5 @@
 import { recipeService } from './recipeService';
-import { useLoaded } from './useLoaded';
+import { useLoaded } from '../../../core/ui/hooks/useLoaded';
 import { sortColors } from '../colors';
 
 const loadLibrary = async () => {

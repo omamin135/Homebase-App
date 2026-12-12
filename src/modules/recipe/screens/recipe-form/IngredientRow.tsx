@@ -2,12 +2,14 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useRef, type ComponentRef } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
-import { colors, radius, spacing } from '../../../../core/theme';
+import { colors, moduleTheme, radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { findIngredientByName } from '../../service';
 import type { Ingredient, RecipeFormValues, Unit } from '../../types';
-import { RemoveButton } from './RemoveButton';
-import { TextField } from '../../components/TextField';
+import { RemoveButton } from '../../../../core/ui/components/RemoveButton';
+import { TextField } from '../../../../core/ui/components/TextField';
+
+const theme = moduleTheme('recipe');
 
 export type ViewRef = ComponentRef<typeof View>;
 
@@ -67,6 +69,7 @@ export function IngredientRow({
             name={`components.${componentIndex}.ingredients.${index}.ingredientName`}
             render={({ field }) => (
               <TextField
+                accent={theme.primary}
                 label="Ingredient"
                 placeholder="Start typing, or add a new one"
                 value={field.value}
@@ -106,6 +109,7 @@ export function IngredientRow({
           name={`components.${componentIndex}.ingredients.${index}.quantity`}
           render={({ field }) => (
             <TextField
+              accent={theme.primary}
               label="Amount"
               placeholder="1 1/2"
               value={field.value}
@@ -150,6 +154,7 @@ export function IngredientRow({
           name={`components.${componentIndex}.ingredients.${index}.note`}
           render={({ field }) => (
             <TextField
+              accent={theme.primary}
               label="Note"
               placeholder="e.g. diced"
               value={field.value}

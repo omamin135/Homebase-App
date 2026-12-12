@@ -4,7 +4,7 @@ import { moduleTheme, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { BottomSheet } from '../../../../core/ui/components/BottomSheet';
 import { Button } from '../../../../core/ui/components/Button';
-import { TextField } from '../../components/TextField';
+import { TextField } from '../../../../core/ui/components/TextField';
 import { UnitChoices } from '../../components/UnitChoices';
 import { useAddIngredient } from '../../hooks/useAddIngredient';
 import { findIngredientByName } from '../../service';
@@ -61,6 +61,7 @@ function AddIngredientForm({ initialName, ingredients, units, unitKinds, onAdded
     <>
       <View style={{ gap: spacing.xs }}>
         <TextField
+          accent={theme.primary}
           label="Name"
           placeholder="e.g. Saffron"
           value={name}

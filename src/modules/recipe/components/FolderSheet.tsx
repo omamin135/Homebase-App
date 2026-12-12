@@ -11,7 +11,7 @@ import { buildFolderInput, filterRecipes, recipeCount } from '../service';
 import type { Color, Folder, FolderFormErrors, RecipeSummary, Tag } from '../types';
 import { colorShades } from './colorShades';
 import { TagChip } from './TagChip';
-import { TextField } from './TextField';
+import { TextField } from '../../../core/ui/components/TextField';
 
 const theme = moduleTheme('recipe');
 
@@ -72,6 +72,7 @@ export function FolderSheet({
   return (
     <BottomSheet visible={visible} title={folder ? 'Edit folder' : 'New folder'} onClose={onClose}>
       <TextField
+        accent={theme.primary}
         label="Name"
         placeholder="e.g. Weeknight dinners"
         value={name}

@@ -10,6 +10,11 @@ import m0005 from './0005_add_recipe_folders.sql';
 import m0006 from './0006_add_recipe_colors.sql';
 import m0007 from './0007_seed_recipe_colors.sql';
 import m0008 from './0008_add_recipe_components.sql';
+import m0009 from './0009_add_cards.sql';
+import m0010 from './0010_seed_card_contact_kinds.sql';
+import m0011 from './0011_seed_card_office_appointment_kinds.sql';
+import m0012 from './0012_split_card_address.sql';
+import m0013 from './0013_drop_card_address.sql';
 
   export default {
     journal,
@@ -22,7 +27,12 @@ m0004,
 m0005,
 m0006,
 m0007,
-m0008
+m0008,
+m0009,
+m0010,
+m0011,
+m0012,
+m0013
     }
   }
   

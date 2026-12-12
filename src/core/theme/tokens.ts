@@ -7,7 +7,6 @@ export type ModuleTheme = { primary: string; container: string; subtle: string }
 // of these into `modules` under the module's key (and delete it here). Not
 // used directly by any screen.
 export const accentPalette = {
-  blue: { primary: '#527DAA', container: '#E0EAF4', subtle: '#F1F5FA' },
   terracotta: { primary: '#BB735E', container: '#F3E3DE', subtle: '#FAF2EF' },
   sage: { primary: '#789477', container: '#E4EDE2', subtle: '#F2F6F0' },
   teal: { primary: '#087F80', container: '#D9EEEE', subtle: '#EFF8F7' },
@@ -35,6 +34,7 @@ export type CategoryColor = { primary: string; container: string };
 // One accent set per module, added only when that module is being built.
 const modules = {
   recipe: { primary: '#64866C', container: '#E3ECE4', subtle: '#F2F6F2' },
+  card: { primary: '#527DAA', container: '#E0EAF4', subtle: '#F1F5FA' },
 } as const satisfies Record<string, ModuleTheme>;
 
 export const colors = {
@@ -49,6 +49,15 @@ export const colors = {
     ripple: { onLight: 'rgba(52, 58, 56, 0.12)', onDark: 'rgba(255, 255, 255, 0.24)' },
     // Dims the screen behind a bottom sheet or dialog (charcoal at 40%).
     scrim: 'rgba(52, 58, 56, 0.4)',
+  },
+  // Full-screen photo viewer: a dark stage so the photo stands out. Shades from
+  // the dark-mode palette (design system section 9).
+  media: {
+    background: '#171B1A',
+    surface: '#2D3531',
+    text: { primary: '#F0F2EF', secondary: '#A2AAA5' },
+    // Bars laid over a zoomed photo (background at 85%).
+    overlay: 'rgba(23, 27, 26, 0.85)',
   },
   semantic: {
     danger: { primary: '#B5483F', container: '#F6E1DE' },

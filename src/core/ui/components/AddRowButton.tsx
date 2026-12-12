@@ -1,12 +1,17 @@
 import Plus from 'lucide-react-native/icons/plus';
 import { Pressable } from 'react-native';
-import { colors, moduleTheme, spacing } from '../../../../core/theme';
-import { AppText } from '../../../../core/ui/components/AppText';
+import { colors, spacing } from '../../theme';
+import { AppText } from './AppText';
 
-const theme = moduleTheme('recipe');
+type Props = {
+  label: string;
+  /** Module primary, for the plus icon. */
+  accent: string;
+  onPress: () => void;
+};
 
 // "+ Add …" row at the bottom of a list card: accent plus icon, charcoal label.
-export function AddRowButton({ label, onPress }: { label: string; onPress: () => void }) {
+export function AddRowButton({ label, accent, onPress }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -22,7 +27,7 @@ export function AddRowButton({ label, onPress }: { label: string; onPress: () =>
         borderTopColor: colors.neutral.border.subtle,
       }}
     >
-      <Plus size={20} color={theme.primary} strokeWidth={2} />
+      <Plus size={20} color={accent} strokeWidth={2} />
       <AppText style={{ fontWeight: '600' }}>{label}</AppText>
     </Pressable>
   );

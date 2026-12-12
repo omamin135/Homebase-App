@@ -1,5 +1,5 @@
 import { recipeService } from './recipeService';
-import { useLoaded } from './useLoaded';
+import { useLoaded } from '../../../core/ui/hooks/useLoaded';
 
 const loadLookups = async () => {
   const [ingredients, units, unitKinds, tags] = await Promise.all([

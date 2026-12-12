@@ -3,8 +3,8 @@ import { View } from 'react-native';
 import { moduleTheme, radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import type { RecipeFormValues } from '../../types';
-import { RemoveButton } from './RemoveButton';
-import { TextField } from '../../components/TextField';
+import { RemoveButton } from '../../../../core/ui/components/RemoveButton';
+import { TextField } from '../../../../core/ui/components/TextField';
 
 const theme = moduleTheme('recipe');
 
@@ -43,6 +43,7 @@ export function StepRow({
         name={`components.${componentIndex}.steps.${index}.text`}
         render={({ field }) => (
           <TextField
+            accent={theme.primary}
             label={`Step ${number}`}
             hideLabel
             multiline

@@ -9,7 +9,7 @@ import { Card } from '../../../../core/ui/components/Card';
 import { ConfirmDialog } from '../../../../core/ui/components/ConfirmDialog';
 import { Screen } from '../../../../core/ui/components/Screen';
 import { RecipeIcon } from '../../components/RecipeIcon';
-import { TextField } from '../../components/TextField';
+import { TextField } from '../../../../core/ui/components/TextField';
 import { useRecipeForm } from '../../hooks/useRecipeForm';
 import { useRecipeLookups } from '../../hooks/useRecipeLookups';
 import { useSaveRecipe } from '../../hooks/useSaveRecipe';
@@ -238,6 +238,7 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
                 name="name"
                 render={({ field }) => (
                   <TextField
+                    accent={theme.primary}
                     label="Name"
                     value={field.value}
                     onChangeText={field.onChange}
@@ -252,6 +253,7 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
                 name="servings"
                 render={({ field }) => (
                   <TextField
+                    accent={theme.primary}
                     label="Servings"
                     value={field.value}
                     onChangeText={field.onChange}
@@ -274,6 +276,7 @@ function RecipeForm({ title, recipeId, section, initialValues }: FormProps) {
                 name="description"
                 render={({ field }) => (
                   <TextField
+                    accent={theme.primary}
                     label="Description"
                     multiline
                     value={field.value}

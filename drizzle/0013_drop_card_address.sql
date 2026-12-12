@@ -1,0 +1,1 @@
+ALTER TABLE `Card_Card` DROP COLUMN `Address`;

@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { useFieldArray, useFormContext } from 'react-hook-form';
-import { spacing } from '../../../../core/theme';
+import { moduleTheme, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Card } from '../../../../core/ui/components/Card';
 import type { Ingredient, RecipeFormValues, Unit } from '../../types';
-import { AddRowButton } from './AddRowButton';
+import { AddRowButton } from '../../../../core/ui/components/AddRowButton';
 import { IngredientRow, type ViewRef } from './IngredientRow';
 import { StepRow } from './StepRow';
+
+const theme = moduleTheme('recipe');
 
 export const EMPTY_INGREDIENT = { ingredientName: '', unitId: null, quantity: '', note: '' };
 
@@ -60,7 +62,7 @@ export function ComponentIngredientsCard({
           onCloseSuggestions={() => onCloseSuggestions(index)}
         />
       ))}
-      <AddRowButton label="Add ingredient" onPress={() => rows.append(EMPTY_INGREDIENT)} />
+      <AddRowButton label="Add ingredient" accent={theme.primary} onPress={() => rows.append(EMPTY_INGREDIENT)} />
     </Card>
   );
 }
@@ -81,7 +83,7 @@ export function ComponentStepsCard({ componentIndex, header }: { componentIndex:
           onRemove={() => steps.remove(index)}
         />
       ))}
-      <AddRowButton label="Add step" onPress={() => steps.append({ text: '' })} />
+      <AddRowButton label="Add step" accent={theme.primary} onPress={() => steps.append({ text: '' })} />
     </Card>
   );
 }

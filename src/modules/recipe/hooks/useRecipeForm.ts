@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { emptyRecipeForm } from '../service';
 import type { RecipeFormValues } from '../types';
 import { recipeService } from './recipeService';
-import { useLoaded } from './useLoaded';
+import { useLoaded } from '../../../core/ui/hooks/useLoaded';
 
 /**
  * Starting values for the recipe form: blank for a new recipe, or the saved

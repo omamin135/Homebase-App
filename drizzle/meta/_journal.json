@@ -64,6 +64,41 @@
       "when": 1796007538807,
       "tag": "0008_add_recipe_components",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797089826563,
+      "tag": "0009_add_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797089911171,
+      "tag": "0010_seed_card_contact_kinds",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797094747804,
+      "tag": "0011_seed_card_office_appointment_kinds",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797094792834,
+      "tag": "0012_split_card_address",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797094819537,
+      "tag": "0013_drop_card_address",
+      "breakpoints": true
     }
   ]
 }

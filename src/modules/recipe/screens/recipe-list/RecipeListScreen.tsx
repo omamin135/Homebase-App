@@ -13,7 +13,7 @@ import { Screen } from '../../../../core/ui/components/Screen';
 import { FolderSheet } from '../../components/FolderSheet';
 import { RecipeIcon } from '../../components/RecipeIcon';
 import { RecipeRow } from '../../components/RecipeRow';
-import { SearchField } from '../../components/SearchField';
+import { SearchField } from '../../../../core/ui/components/SearchField';
 import { useRecipeLibrary } from '../../hooks/useRecipeLibrary';
 import { filterRecipes, findFolderWithTags, recipeCount } from '../../service';
 import type { Folder, RecipeSummary, Tag } from '../../types';
@@ -63,6 +63,7 @@ export function RecipeListScreen() {
       trailing={<RecipeIcon />}
       subheader={
         <SearchField
+          accent={theme}
           value={query}
           onChangeText={setQuery}
           placeholder="Search recipes"
