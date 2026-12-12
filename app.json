@@ -27,6 +27,17 @@
       "expo-router",
       "expo-sqlite",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c20990ad-83e5-46ce-a9a4-307581522e88"
+      }
+    },
+    "owner": "omamin135"
   }
 }
