@@ -27,7 +27,15 @@
       "expo-router",
       "expo-sqlite",
       "expo-sharing",
-      "react-native-document-scanner-plugin"
+      "react-native-document-scanner-plugin",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
+      ]
     ],
     "extra": {
       "router": {
