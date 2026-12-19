@@ -99,6 +99,27 @@
       "when": 1797094819537,
       "tag": "0013_drop_card_address",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1797132181728,
+      "tag": "0014_add_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1797132187669,
+      "tag": "0015_seed_subscription_reference",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1797132434376,
+      "tag": "0016_drop_recipe_tag_color",
+      "breakpoints": true
     }
   ]
 }

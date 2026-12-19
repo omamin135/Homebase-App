@@ -1,15 +1,15 @@
 import Check from 'lucide-react-native/icons/check';
 import { Pressable, View } from 'react-native';
-import { colors, radius } from '../../../core/theme';
+import { categoryColorAt, colors, radius } from '../../../core/theme';
 import { AppText } from '../../../core/ui/components/AppText';
-import { colorShades } from './colorShades';
 
-type Props = { name: string; colorId: string; selected: boolean; onPress: () => void };
+// `order` is the tag's place in creation order, which decides its colour.
+type Props = { name: string; order: number; selected: boolean; onPress: () => void };
 
 // A tag to tap on or off: 36dp pill. Off: white with a thin border and a dot in
 // the tag's colour. On: the tag's tint, a 2dp border in its colour and a check.
-export function TagChip({ name, colorId, selected, onPress }: Props) {
-  const shade = colorShades(colorId);
+export function TagChip({ name, order, selected, onPress }: Props) {
+  const shade = categoryColorAt(order);
   return (
     <Pressable
       onPress={onPress}

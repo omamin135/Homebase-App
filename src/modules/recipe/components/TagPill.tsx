@@ -1,8 +1,7 @@
 import { View } from 'react-native';
-import { radius } from '../../../core/theme';
+import { categoryColorAt, radius } from '../../../core/theme';
 import { AppText } from '../../../core/ui/components/AppText';
 import type { Tag } from '../types';
-import { colorShades } from './colorShades';
 
 type Props = {
   tag: Tag;
@@ -14,7 +13,7 @@ type Props = {
 
 // A tag shown on a record: a pill in the tag's tint with charcoal text.
 export function TagPill({ tag, size = 'regular', highlighted = false }: Props) {
-  const shade = colorShades(tag.colorId);
+  const shade = categoryColorAt(tag.order);
   const small = size === 'small';
   return (
     <View

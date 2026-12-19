@@ -2,7 +2,6 @@ import { asc, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../../core/db/client';
 import { newRowBase, nowIso } from '../../core/db/ids';
 import { ColorId } from './color-ids';
-import { nextColorId } from './colors';
 import {
   recipeColor,
   recipeComponent,
@@ -46,8 +45,8 @@ export interface RecipeRepository {
    * created in the same transaction (matched by trimmed, case-insensitive name),
    * with `DefaultUnitId` set to the unit of the line that created them (null if
    * that line has no unit). An existing ingredient's default is never changed.
-   * Tag names are matched the same way, and missing tags are created, each taking
-   * the least used colour. Returns the recipe Id.
+   * Tag names are matched the same way, and missing tags are created. Returns the
+   * recipe Id.
    */
   saveRecipe(input: RecipeInput, id?: string): Promise<string>;
 
@@ -88,7 +87,7 @@ export interface RecipeRepository {
   deleteFolder(id: string): Promise<void>;
 }
 
-// ColorId columns are nullable (see schema.ts) but always set by the app.
+// Recipe_Folder.ColorId is nullable (see schema.ts) but always set by the app.
 const colorOrDefault = (colorId: string | null) => colorId ?? ColorId.Blue;
 
 const toUnit = (row: typeof recipeUnit.$inferSelect): Unit => ({
@@ -106,6 +105,16 @@ const toIngredient = (row: typeof recipeIngredient.$inferSelect): Ingredient => 
 
 const catalogKey = (name: string) => name.trim().toLowerCase();
 
+// Every tag's place in creation order (seeded tags share a CreateDate, so ties go by
+// name, then Id). Tags are never deleted, so a tag keeps its place and its colour.
+async function tagOrders(): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ id: recipeTag.id })
+    .from(recipeTag)
+    .orderBy(asc(recipeTag.createDate), sql`${recipeTag.name} collate nocase`, asc(recipeTag.id));
+  return new Map(rows.map((r, i) => [r.id, i]));
+}
+
 export const sqliteRecipeRepository: RecipeRepository = {
   async listRecipes() {
     const recipes = await db
@@ -120,14 +129,15 @@ export const sqliteRecipeRepository: RecipeRepository = {
 
     // Every recipe's tags in one query, grouped here.
     const tagRows = await db
-      .select({ recipeId: recipeRecipeTag.recipeId, id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
+      .select({ recipeId: recipeRecipeTag.recipeId, id: recipeTag.id, name: recipeTag.name })
       .from(recipeRecipeTag)
       .innerJoin(recipeTag, eq(recipeRecipeTag.tagId, recipeTag.id))
       .orderBy(sql`${recipeTag.name} collate nocase`);
+    const orders = await tagOrders();
     const tagsByRecipe = new Map<string, Tag[]>();
     for (const row of tagRows) {
       const tags = tagsByRecipe.get(row.recipeId) ?? [];
-      tags.push({ id: row.id, name: row.name, colorId: colorOrDefault(row.colorId) });
+      tags.push({ id: row.id, name: row.name, order: orders.get(row.id) ?? 0 });
       tagsByRecipe.set(row.recipeId, tags);
     }
 
@@ -170,12 +180,13 @@ export const sqliteRecipeRepository: RecipeRepository = {
       .orderBy(asc(recipeComponent.sortOrder));
 
     const tagRows = await db
-      .select({ id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
+      .select({ id: recipeTag.id, name: recipeTag.name })
       .from(recipeRecipeTag)
       .innerJoin(recipeTag, eq(recipeRecipeTag.tagId, recipeTag.id))
       .where(eq(recipeRecipeTag.recipeId, id))
       .orderBy(sql`${recipeTag.name} collate nocase`);
 
+    const orders = await tagOrders();
     const lines = lineRows.map((r) => ({
       componentId: r.line.componentId,
       line: {
@@ -208,7 +219,7 @@ export const sqliteRecipeRepository: RecipeRepository = {
     return {
       ...recipe,
       components: groups,
-      tags: tagRows.map((t) => ({ ...t, colorId: colorOrDefault(t.colorId) })),
+      tags: tagRows.map((t) => ({ ...t, order: orders.get(t.id) ?? 0 })),
     };
   },
 
@@ -326,14 +337,10 @@ export const sqliteRecipeRepository: RecipeRepository = {
       // 4. Tags, by name, matched like ingredient names; missing tags are created.
       const tagIds = new Map<string, string>();
       const existingTags = await tx
-        .select({ id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
+        .select({ id: recipeTag.id, name: recipeTag.name })
         .from(recipeTag)
         .orderBy(desc(recipeTag.createDate)); // oldest wins on a duplicate name
-      const usedColors: string[] = [];
-      for (const row of existingTags) {
-        tagIds.set(catalogKey(row.name), row.id);
-        if (row.colorId) usedColors.push(row.colorId);
-      }
+      for (const row of existingTags) tagIds.set(catalogKey(row.name), row.id);
 
       const linkedTagIds = new Set<string>();
       for (const tagName of input.tags) {
@@ -343,9 +350,7 @@ export const sqliteRecipeRepository: RecipeRepository = {
         let tagId = tagIds.get(key);
         if (tagId === undefined) {
           const base = newRowBase();
-          const colorId = nextColorId(usedColors);
-          await tx.insert(recipeTag).values({ ...base, name: clean, colorId });
-          usedColors.push(colorId);
+          await tx.insert(recipeTag).values({ ...base, name: clean });
           tagId = base.id;
           tagIds.set(key, tagId);
         }
@@ -390,10 +395,11 @@ export const sqliteRecipeRepository: RecipeRepository = {
 
   async listTags() {
     const rows = await db
-      .select({ id: recipeTag.id, name: recipeTag.name, colorId: recipeTag.colorId })
+      .select({ id: recipeTag.id, name: recipeTag.name })
       .from(recipeTag)
       .orderBy(sql`${recipeTag.name} collate nocase`);
-    return rows.map((t) => ({ ...t, colorId: colorOrDefault(t.colorId) }));
+    const orders = await tagOrders();
+    return rows.map((t) => ({ ...t, order: orders.get(t.id) ?? 0 }));
   },
 
   async listColors() {

@@ -63,11 +63,9 @@ export const recipeStep = baseTable(
 
 // Tags for grouping recipes (Dinner, Quick, ...). Starter tags are seeded; the
 // user can add more. Saving a recipe creates any tag name not in the table yet.
+// A tag has no stored colour: the UI derives one from its place in creation order.
 export const recipeTag = baseTable('Recipe_Tag', {
   name: text('Name').notNull(),
-  // Added after the table was created, and SQLite can only add a referencing
-  // column as nullable. The app always sets it; null is shown as the first colour.
-  colorId: text('ColorId').references(() => recipeColor.id),
 });
 
 // Which tags a recipe has. Deleting a recipe or a tag removes its links.
@@ -90,7 +88,8 @@ export const recipeRecipeTag = baseTable(
 // A saved tag filter: the folder shows recipes that have all of its tags.
 export const recipeFolder = baseTable('Recipe_Folder', {
   name: text('Name').notNull(),
-  // Nullable for the same reason as Recipe_Tag.ColorId; the app always sets it.
+  // Picked by the user, so it is stored. Added after the table was created, and
+  // SQLite can only add a referencing column as nullable; the app always sets it.
   colorId: text('ColorId').references(() => recipeColor.id),
 });
 

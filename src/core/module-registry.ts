@@ -2,6 +2,7 @@ import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import ChefHat from 'lucide-react-native/icons/chef-hat';
 import Contact from 'lucide-react-native/icons/contact';
+import CreditCard from 'lucide-react-native/icons/credit-card';
 import type { ModuleKey } from './theme';
 
 export type ModuleDefinition = {
@@ -34,5 +35,13 @@ export const moduleRegistry: ModuleDefinition[] = [
     icon: Contact,
     route: '/card',
     description: 'Business cards you have collected',
+  },
+  {
+    id: 'subscription',
+    name: 'Subscriptions',
+    theme: 'subscription',
+    icon: CreditCard,
+    route: '/subscription',
+    description: 'What you pay for and when it next charges',
   },
 ];

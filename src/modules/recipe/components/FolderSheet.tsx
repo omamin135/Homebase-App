@@ -111,7 +111,7 @@ export function FolderSheet({
             <TagChip
               key={tag.id}
               name={tag.name}
-              colorId={tag.colorId}
+              order={tag.order}
               selected={tagIds.includes(tag.id)}
               onPress={() => toggle(tag.id)}
             />

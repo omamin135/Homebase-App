@@ -5,7 +5,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { colors, moduleTheme, radius, spacing } from '../../../../core/theme';
+import { categoryColorAt, colors, moduleTheme, radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Button } from '../../../../core/ui/components/Button';
 import { Card } from '../../../../core/ui/components/Card';
@@ -247,7 +247,7 @@ export function RecipeListScreen() {
 
 // An active tag filter above the results: the tag's tint, outlined in its colour; tap to remove.
 function ActiveFilterChip({ tag, onRemove }: { tag: Tag; onRemove: () => void }) {
-  const shade = colorShades(tag.colorId);
+  const shade = categoryColorAt(tag.order);
   return (
     <Pressable
       onPress={onRemove}

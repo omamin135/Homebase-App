@@ -35,6 +35,9 @@ export type CategoryColor = { primary: string; container: string };
 const modules = {
   recipe: { primary: '#64866C', container: '#E3ECE4', subtle: '#F2F6F2' },
   card: { primary: '#527DAA', container: '#E0EAF4', subtle: '#F1F5FA' },
+  // Berry: a new set, not from the spare palette. Pink-leaning so it stays
+  // distinct in hue from the orange-red danger colour.
+  subscription: { primary: '#9C3D5A', container: '#F0DDE3', subtle: '#F9F0F3' },
 } as const satisfies Record<string, ModuleTheme>;
 
 export const colors = {
@@ -83,3 +86,20 @@ export const typography = {
   supporting: { fontSize: 13, fontWeight: '400' },
   numeric: { fontSize: 28, fontWeight: '500' },
 } as const;
+
+// The category palette in the order colours are handed out, so neighbours stay
+// distinct. Colours the app assigns (not ones the user picks) are never stored:
+// a record's colour is the one at its place in creation order, cycling after seven.
+const CATEGORY_ORDER: readonly CategoryColor[] = [
+  categoryPalette.blue,
+  categoryPalette.terracotta,
+  categoryPalette.teal,
+  categoryPalette.amber,
+  categoryPalette.lavender,
+  categoryPalette.rose,
+  categoryPalette.sage,
+];
+
+/** The category colour for a record at `order` (0-based) in creation order. */
+export const categoryColorAt = (order: number): CategoryColor =>
+  CATEGORY_ORDER[((order % CATEGORY_ORDER.length) + CATEGORY_ORDER.length) % CATEGORY_ORDER.length];

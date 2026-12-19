@@ -4,9 +4,9 @@ import { ColorId } from './color-ids';
 const ORDER: readonly string[] = Object.values(ColorId);
 
 /**
- * The colour a new tag or folder should take: the least used of the seeded
+ * The colour a new folder starts on (the user can change it): the least used of the seeded
  * colours, earliest in ColorId order on a tie. `used` is the colour Id of every
- * existing tag (or folder); unknown Ids are ignored.
+ * existing folder; unknown Ids are ignored.
  */
 export function nextColorId(used: readonly string[]): string {
   let best = ORDER[0];

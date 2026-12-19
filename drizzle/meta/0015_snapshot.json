@@ -1,0 +1,1498 @@
+{
+  "id": "2742488d-99fd-4722-a44a-d61236b1ad96",
+  "prevId": "7a13b5eb-1766-4487-9fb8-cd54323a221d",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "Core_Setting": {
+      "name": "Core_Setting",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "SettingKey": {
+          "name": "SettingKey",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "SettingValue": {
+          "name": "SettingValue",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Core_Setting_SettingKey_unique": {
+          "name": "Core_Setting_SettingKey_unique",
+          "columns": [
+            "SettingKey"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Card_Card": {
+      "name": "Card_Card",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "JobTitle": {
+          "name": "JobTitle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "Company": {
+          "name": "Company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "MetAt": {
+          "name": "MetAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "Notes": {
+          "name": "Notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "AddressLine1": {
+          "name": "AddressLine1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "AddressLine2": {
+          "name": "AddressLine2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "City": {
+          "name": "City",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "State": {
+          "name": "State",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "PostalCode": {
+          "name": "PostalCode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Card_ContactKind": {
+      "name": "Card_ContactKind",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Card_ContactMethod": {
+      "name": "Card_ContactMethod",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CardId": {
+          "name": "CardId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ContactKindId": {
+          "name": "ContactKindId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Value": {
+          "name": "Value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Card_ContactMethod_CardId_idx": {
+          "name": "Card_ContactMethod_CardId_idx",
+          "columns": [
+            "CardId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Card_ContactMethod_CardId_Card_Card_Id_fk": {
+          "name": "Card_ContactMethod_CardId_Card_Card_Id_fk",
+          "tableFrom": "Card_ContactMethod",
+          "columnsFrom": [
+            "CardId"
+          ],
+          "tableTo": "Card_Card",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "Card_ContactMethod_ContactKindId_Card_ContactKind_Id_fk": {
+          "name": "Card_ContactMethod_ContactKindId_Card_ContactKind_Id_fk",
+          "tableFrom": "Card_ContactMethod",
+          "columnsFrom": [
+            "ContactKindId"
+          ],
+          "tableTo": "Card_ContactKind",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Card_Image": {
+      "name": "Card_Image",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CardId": {
+          "name": "CardId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "IsBack": {
+          "name": "IsBack",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ImageData": {
+          "name": "ImageData",
+          "type": "blob",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Card_Image_CardId_IsBack_idx": {
+          "name": "Card_Image_CardId_IsBack_idx",
+          "columns": [
+            "CardId",
+            "IsBack"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "Card_Image_CardId_Card_Card_Id_fk": {
+          "name": "Card_Image_CardId_Card_Card_Id_fk",
+          "tableFrom": "Card_Image",
+          "columnsFrom": [
+            "CardId"
+          ],
+          "tableTo": "Card_Card",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_Color": {
+      "name": "Recipe_Color",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_Component": {
+      "name": "Recipe_Component",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "RecipeId": {
+          "name": "RecipeId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "SortOrder": {
+          "name": "SortOrder",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Recipe_Component_RecipeId_idx": {
+          "name": "Recipe_Component_RecipeId_idx",
+          "columns": [
+            "RecipeId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Recipe_Component_RecipeId_Recipe_Recipe_Id_fk": {
+          "name": "Recipe_Component_RecipeId_Recipe_Recipe_Id_fk",
+          "tableFrom": "Recipe_Component",
+          "columnsFrom": [
+            "RecipeId"
+          ],
+          "tableTo": "Recipe_Recipe",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_Folder": {
+      "name": "Recipe_Folder",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ColorId": {
+          "name": "ColorId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "Recipe_Folder_ColorId_Recipe_Color_Id_fk": {
+          "name": "Recipe_Folder_ColorId_Recipe_Color_Id_fk",
+          "tableFrom": "Recipe_Folder",
+          "columnsFrom": [
+            "ColorId"
+          ],
+          "tableTo": "Recipe_Color",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_FolderTag": {
+      "name": "Recipe_FolderTag",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "FolderId": {
+          "name": "FolderId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "TagId": {
+          "name": "TagId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Recipe_FolderTag_FolderId_TagId_idx": {
+          "name": "Recipe_FolderTag_FolderId_TagId_idx",
+          "columns": [
+            "FolderId",
+            "TagId"
+          ],
+          "isUnique": true
+        },
+        "Recipe_FolderTag_TagId_idx": {
+          "name": "Recipe_FolderTag_TagId_idx",
+          "columns": [
+            "TagId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Recipe_FolderTag_FolderId_Recipe_Folder_Id_fk": {
+          "name": "Recipe_FolderTag_FolderId_Recipe_Folder_Id_fk",
+          "tableFrom": "Recipe_FolderTag",
+          "columnsFrom": [
+            "FolderId"
+          ],
+          "tableTo": "Recipe_Folder",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "Recipe_FolderTag_TagId_Recipe_Tag_Id_fk": {
+          "name": "Recipe_FolderTag_TagId_Recipe_Tag_Id_fk",
+          "tableFrom": "Recipe_FolderTag",
+          "columnsFrom": [
+            "TagId"
+          ],
+          "tableTo": "Recipe_Tag",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_Ingredient": {
+      "name": "Recipe_Ingredient",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "DefaultUnitId": {
+          "name": "DefaultUnitId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "Recipe_Ingredient_DefaultUnitId_Recipe_Unit_Id_fk": {
+          "name": "Recipe_Ingredient_DefaultUnitId_Recipe_Unit_Id_fk",
+          "tableFrom": "Recipe_Ingredient",
+          "columnsFrom": [
+            "DefaultUnitId"
+          ],
+          "tableTo": "Recipe_Unit",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_Recipe": {
+      "name": "Recipe_Recipe",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Description": {
+          "name": "Description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "Servings": {
+          "name": "Servings",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_RecipeIngredient": {
+      "name": "Recipe_RecipeIngredient",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "RecipeId": {
+          "name": "RecipeId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "IngredientId": {
+          "name": "IngredientId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "UnitId": {
+          "name": "UnitId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "Quantity": {
+          "name": "Quantity",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "Note": {
+          "name": "Note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "ComponentId": {
+          "name": "ComponentId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Recipe_RecipeIngredient_RecipeId_idx": {
+          "name": "Recipe_RecipeIngredient_RecipeId_idx",
+          "columns": [
+            "RecipeId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Recipe_RecipeIngredient_RecipeId_Recipe_Recipe_Id_fk": {
+          "name": "Recipe_RecipeIngredient_RecipeId_Recipe_Recipe_Id_fk",
+          "tableFrom": "Recipe_RecipeIngredient",
+          "columnsFrom": [
+            "RecipeId"
+          ],
+          "tableTo": "Recipe_Recipe",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "Recipe_RecipeIngredient_IngredientId_Recipe_Ingredient_Id_fk": {
+          "name": "Recipe_RecipeIngredient_IngredientId_Recipe_Ingredient_Id_fk",
+          "tableFrom": "Recipe_RecipeIngredient",
+          "columnsFrom": [
+            "IngredientId"
+          ],
+          "tableTo": "Recipe_Ingredient",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "Recipe_RecipeIngredient_UnitId_Recipe_Unit_Id_fk": {
+          "name": "Recipe_RecipeIngredient_UnitId_Recipe_Unit_Id_fk",
+          "tableFrom": "Recipe_RecipeIngredient",
+          "columnsFrom": [
+            "UnitId"
+          ],
+          "tableTo": "Recipe_Unit",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "Recipe_RecipeIngredient_ComponentId_Recipe_Component_Id_fk": {
+          "name": "Recipe_RecipeIngredient_ComponentId_Recipe_Component_Id_fk",
+          "tableFrom": "Recipe_RecipeIngredient",
+          "columnsFrom": [
+            "ComponentId"
+          ],
+          "tableTo": "Recipe_Component",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_RecipeTag": {
+      "name": "Recipe_RecipeTag",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "RecipeId": {
+          "name": "RecipeId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "TagId": {
+          "name": "TagId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Recipe_RecipeTag_RecipeId_TagId_idx": {
+          "name": "Recipe_RecipeTag_RecipeId_TagId_idx",
+          "columns": [
+            "RecipeId",
+            "TagId"
+          ],
+          "isUnique": true
+        },
+        "Recipe_RecipeTag_TagId_idx": {
+          "name": "Recipe_RecipeTag_TagId_idx",
+          "columns": [
+            "TagId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Recipe_RecipeTag_RecipeId_Recipe_Recipe_Id_fk": {
+          "name": "Recipe_RecipeTag_RecipeId_Recipe_Recipe_Id_fk",
+          "tableFrom": "Recipe_RecipeTag",
+          "columnsFrom": [
+            "RecipeId"
+          ],
+          "tableTo": "Recipe_Recipe",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "Recipe_RecipeTag_TagId_Recipe_Tag_Id_fk": {
+          "name": "Recipe_RecipeTag_TagId_Recipe_Tag_Id_fk",
+          "tableFrom": "Recipe_RecipeTag",
+          "columnsFrom": [
+            "TagId"
+          ],
+          "tableTo": "Recipe_Tag",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_Step": {
+      "name": "Recipe_Step",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "RecipeId": {
+          "name": "RecipeId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "SortOrder": {
+          "name": "SortOrder",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Text": {
+          "name": "Text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ComponentId": {
+          "name": "ComponentId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Recipe_Step_RecipeId_idx": {
+          "name": "Recipe_Step_RecipeId_idx",
+          "columns": [
+            "RecipeId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Recipe_Step_RecipeId_Recipe_Recipe_Id_fk": {
+          "name": "Recipe_Step_RecipeId_Recipe_Recipe_Id_fk",
+          "tableFrom": "Recipe_Step",
+          "columnsFrom": [
+            "RecipeId"
+          ],
+          "tableTo": "Recipe_Recipe",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "Recipe_Step_ComponentId_Recipe_Component_Id_fk": {
+          "name": "Recipe_Step_ComponentId_Recipe_Component_Id_fk",
+          "tableFrom": "Recipe_Step",
+          "columnsFrom": [
+            "ComponentId"
+          ],
+          "tableTo": "Recipe_Component",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_Tag": {
+      "name": "Recipe_Tag",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ColorId": {
+          "name": "ColorId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "Recipe_Tag_ColorId_Recipe_Color_Id_fk": {
+          "name": "Recipe_Tag_ColorId_Recipe_Color_Id_fk",
+          "tableFrom": "Recipe_Tag",
+          "columnsFrom": [
+            "ColorId"
+          ],
+          "tableTo": "Recipe_Color",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_Unit": {
+      "name": "Recipe_Unit",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Abbreviation": {
+          "name": "Abbreviation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "UnitKindId": {
+          "name": "UnitKindId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "Recipe_Unit_UnitKindId_Recipe_UnitKind_Id_fk": {
+          "name": "Recipe_Unit_UnitKindId_Recipe_UnitKind_Id_fk",
+          "tableFrom": "Recipe_Unit",
+          "columnsFrom": [
+            "UnitKindId"
+          ],
+          "tableTo": "Recipe_UnitKind",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Recipe_UnitKind": {
+      "name": "Recipe_UnitKind",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Subscription_Category": {
+      "name": "Subscription_Category",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Subscription_IntervalUnit": {
+      "name": "Subscription_IntervalUnit",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Subscription_Status": {
+      "name": "Subscription_Status",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Subscription_Subscription": {
+      "name": "Subscription_Subscription",
+      "columns": {
+        "Id": {
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "Name": {
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "PriceCents": {
+          "name": "PriceCents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "IntervalCount": {
+          "name": "IntervalCount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "IntervalUnitId": {
+          "name": "IntervalUnitId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "BillingDate": {
+          "name": "BillingDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "HasTrial": {
+          "name": "HasTrial",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "StatusId": {
+          "name": "StatusId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "CategoryId": {
+          "name": "CategoryId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "PaymentMethod": {
+          "name": "PaymentMethod",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "Notes": {
+          "name": "Notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "CreateDate": {
+          "name": "CreateDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ModifiedDate": {
+          "name": "ModifiedDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "Subscription_Subscription_CategoryId_idx": {
+          "name": "Subscription_Subscription_CategoryId_idx",
+          "columns": [
+            "CategoryId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Subscription_Subscription_IntervalUnitId_Subscription_IntervalUnit_Id_fk": {
+          "name": "Subscription_Subscription_IntervalUnitId_Subscription_IntervalUnit_Id_fk",
+          "tableFrom": "Subscription_Subscription",
+          "columnsFrom": [
+            "IntervalUnitId"
+          ],
+          "tableTo": "Subscription_IntervalUnit",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "Subscription_Subscription_StatusId_Subscription_Status_Id_fk": {
+          "name": "Subscription_Subscription_StatusId_Subscription_Status_Id_fk",
+          "tableFrom": "Subscription_Subscription",
+          "columnsFrom": [
+            "StatusId"
+          ],
+          "tableTo": "Subscription_Status",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "Subscription_Subscription_CategoryId_Subscription_Category_Id_fk": {
+          "name": "Subscription_Subscription_CategoryId_Subscription_Category_Id_fk",
+          "tableFrom": "Subscription_Subscription",
+          "columnsFrom": [
+            "CategoryId"
+          ],
+          "tableTo": "Subscription_Category",
+          "columnsTo": [
+            "Id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "set null"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

@@ -29,8 +29,11 @@ export type Color = {
 export type Tag = {
   id: string;
   name: string;
-  /** Picked automatically when the tag is created. */
-  colorId: string;
+  /**
+   * The tag's place (0-based) among all tags in creation order. Tag colours are
+   * not stored: the UI derives one from this (categoryColorAt).
+   */
+  order: number;
 };
 
 export type RecipeSummary = {
