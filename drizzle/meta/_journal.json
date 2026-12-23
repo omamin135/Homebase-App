@@ -120,6 +120,13 @@
       "when": 1797132434376,
       "tag": "0016_drop_recipe_tag_color",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797652592348,
+      "tag": "0017_add_shopping",
+      "breakpoints": true
     }
   ]
 }

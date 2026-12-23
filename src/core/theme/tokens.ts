@@ -10,7 +10,6 @@ export const accentPalette = {
   terracotta: { primary: '#BB735E', container: '#F3E3DE', subtle: '#FAF2EF' },
   sage: { primary: '#789477', container: '#E4EDE2', subtle: '#F2F6F0' },
   teal: { primary: '#087F80', container: '#D9EEEE', subtle: '#EFF8F7' },
-  lavender: { primary: '#8876AA', container: '#EAE4F3', subtle: '#F5F2F9' },
   rose: { primary: '#C16F7E', container: '#F4E2E6', subtle: '#FBF2F4' },
   amber: { primary: '#C58A36', container: '#F5E9D5', subtle: '#FBF6EC' },
 } as const satisfies Record<string, ModuleTheme>;
@@ -38,6 +37,9 @@ const modules = {
   // Berry: a new set, not from the spare palette. Pink-leaning so it stays
   // distinct in hue from the orange-red danger colour.
   subscription: { primary: '#9C3D5A', container: '#F0DDE3', subtle: '#F9F0F3' },
+  // Violet: Lavender's tints with a deeper primary, so white text on it passes
+  // contrast (about 5.8:1; Lavender's own #8876AA does not).
+  shopping: { primary: '#6E5A9E', container: '#EAE4F3', subtle: '#F5F2F9' },
 } as const satisfies Record<string, ModuleTheme>;
 
 export const colors = {

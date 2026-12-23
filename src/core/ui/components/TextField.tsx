@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentRef, type Ref } from 'react';
 import { TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { colors, radius, spacing, typography } from '../../theme';
 import { AppText } from './AppText';
@@ -13,10 +13,12 @@ type Props = Omit<TextInputProps, 'style'> & {
   /** A message is shown under the field; `true` only marks the border. */
   error?: string | boolean;
   style?: StyleProp<ViewStyle>;
+  /** The input itself, e.g. to focus it again (react-hook-form's `field.ref`). */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 // Label, input and inline error. The border turns the module accent while focused.
-export function TextField({ label, accent, hideLabel, error, style, multiline, onFocus, onBlur, ...rest }: Props) {
+export function TextField({ label, accent, hideLabel, error, style, multiline, onFocus, onBlur, ref, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
   const borderColor = error
     ? colors.semantic.danger.primary
@@ -32,6 +34,7 @@ export function TextField({ label, accent, hideLabel, error, style, multiline, o
         </AppText>
       )}
       <TextInput
+        ref={ref}
         accessibilityLabel={label}
         placeholderTextColor={colors.neutral.text.secondary}
         multiline={multiline}
