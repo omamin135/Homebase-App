@@ -1,9 +1,10 @@
 import { Pressable, View } from 'react-native';
+import { formatDay, type Day } from '../../../core/days';
 import { categoryPalette, colors, moduleTheme, radius, spacing, type CategoryColor } from '../../../core/theme';
 import { AppText } from '../../../core/ui/components/AppText';
 import { StatusId } from '../reference-ids';
-import { formatDay, formatMoney, periodCents, relativeDue } from '../service';
-import type { Day, Period, SubscriptionRowData } from '../types';
+import { formatMoney, periodCents, relativeDue } from '../service';
+import type { Period, SubscriptionRowData } from '../types';
 
 const theme = moduleTheme('subscription');
 

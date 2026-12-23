@@ -1,25 +1,27 @@
 import Check from 'lucide-react-native/icons/check';
 import { Pressable, View } from 'react-native';
-import { colors, moduleTheme, spacing } from '../../../../core/theme';
-import { AppText } from '../../../../core/ui/components/AppText';
-import type { ShoppingItem } from '../../types';
-
-const theme = moduleTheme('shopping');
+import { colors, spacing } from '../../theme';
+import { AppText } from './AppText';
 
 type Props = {
-  item: ShoppingItem;
+  name: string;
+  checked: boolean;
+  /** Module primary: the checkbox. */
+  accent: string;
+  /** Small line under the name; hidden once checked. */
+  note?: string;
+  /** Short text at the right end, such as a quantity. */
+  detail?: string;
   /** Thin line above the row. */
   divider: boolean;
   onToggle: () => void;
   onOpen: () => void;
 };
 
-// One item: the checkbox is its own 44dp target, and the rest of the row opens
-// the item for editing. Checked items turn grey and are struck through.
-export function ItemRow({ item, divider, onToggle, onOpen }: Props) {
-  const checked = item.isChecked;
-  const hasNote = !!item.note && !checked;
-  const hasQuantity = !!item.quantity;
+// A row the user ticks off but can also edit: the checkbox is its own 44dp target, and the rest of the row opens
+// it for editing. Checked rows turn grey and are struck through.
+export function CheckItemRow({ name, checked, accent, note, detail, divider, onToggle, onOpen }: Props) {
+  const hasNote = !!note && !checked;
 
   return (
     <View
@@ -34,7 +36,7 @@ export function ItemRow({ item, divider, onToggle, onOpen }: Props) {
         onPress={onToggle}
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
-        accessibilityLabel={item.name}
+        accessibilityLabel={name}
         android_ripple={{ color: colors.neutral.ripple.onLight, radius: 22 }}
         style={{ width: 44, height: 44, marginLeft: spacing.xs, alignItems: 'center', justifyContent: 'center' }}
       >
@@ -46,8 +48,8 @@ export function ItemRow({ item, divider, onToggle, onOpen }: Props) {
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 2,
-            borderColor: checked ? theme.primary : colors.neutral.icon.muted,
-            backgroundColor: checked ? theme.primary : 'transparent',
+            borderColor: checked ? accent : colors.neutral.icon.muted,
+            backgroundColor: checked ? accent : 'transparent',
           }}
         >
           {!!checked && <Check size={15} color={colors.neutral.surface.primary} strokeWidth={3} />}
@@ -57,7 +59,7 @@ export function ItemRow({ item, divider, onToggle, onOpen }: Props) {
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`Edit ${item.name}`}
+        accessibilityLabel={`Edit ${name}`}
         android_ripple={{ color: colors.neutral.ripple.onLight }}
         style={{
           flex: 1,
@@ -75,17 +77,17 @@ export function ItemRow({ item, divider, onToggle, onOpen }: Props) {
             tone={checked ? 'secondary' : 'primary'}
             style={checked ? { textDecorationLine: 'line-through' } : undefined}
           >
-            {item.name}
+            {name}
           </AppText>
           {!!hasNote && (
             <AppText variant="supporting" tone="secondary" style={{ fontSize: 12 }} numberOfLines={1}>
-              {item.note}
+              {note}
             </AppText>
           )}
         </View>
-        {!!hasQuantity && (
+        {!!detail && (
           <AppText variant="supporting" tone="secondary" style={{ maxWidth: 110 }} numberOfLines={1}>
-            {item.quantity}
+            {detail}
           </AppText>
         )}
       </Pressable>

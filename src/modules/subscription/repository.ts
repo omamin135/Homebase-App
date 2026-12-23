@@ -1,9 +1,10 @@
 import { asc, eq } from 'drizzle-orm';
+import type { Day } from '../../core/days';
 import { db } from '../../core/db/client';
 import { newRowBase, nowIso } from '../../core/db/ids';
 import { StatusId } from './reference-ids';
 import { subscriptionCategory, subscriptionSubscription } from './schema';
-import type { Category, Day, Subscription, SubscriptionInput } from './types';
+import type { Category, Subscription, SubscriptionInput } from './types';
 
 // The swap point: services and hooks depend on this interface, never on SQLite.
 export interface SubscriptionRepository {

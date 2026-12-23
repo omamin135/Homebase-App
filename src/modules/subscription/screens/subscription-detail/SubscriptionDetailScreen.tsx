@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import Pencil from 'lucide-react-native/icons/pencil';
 import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { formatDay, type Day } from '../../../../core/days';
 import { categoryPalette, colors, moduleTheme, radius, spacing, type CategoryColor } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Button } from '../../../../core/ui/components/Button';
@@ -15,8 +16,8 @@ import { useChangeStatus } from '../../hooks/useChangeStatus';
 import { useDeleteSubscription } from '../../hooks/useDeleteSubscription';
 import { useSubscription } from '../../hooks/useSubscription';
 import { StatusId } from '../../reference-ids';
-import { formatDay, formatMoney, priceSuffix, relativeDue, repeatLabel } from '../../service';
-import type { Day, SubscriptionRowData } from '../../types';
+import { formatMoney, priceSuffix, relativeDue, repeatLabel } from '../../service';
+import type { SubscriptionRowData } from '../../types';
 
 const theme = moduleTheme('subscription');
 

@@ -127,6 +127,20 @@
       "when": 1797652592348,
       "tag": "0017_add_shopping",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797993080161,
+      "tag": "0018_add_travel",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797993132754,
+      "tag": "0019_seed_travel_categories",
+      "breakpoints": true
     }
   ]
 }

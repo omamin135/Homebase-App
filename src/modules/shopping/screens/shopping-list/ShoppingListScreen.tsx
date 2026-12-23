@@ -1,9 +1,10 @@
-import Plus from 'lucide-react-native/icons/plus';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { colors, moduleTheme, radius, spacing } from '../../../../core/theme';
+import { AddField } from '../../../../core/ui/components/AddField';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Card } from '../../../../core/ui/components/Card';
+import { CheckItemRow } from '../../../../core/ui/components/CheckItemRow';
 import { ConfirmDialog } from '../../../../core/ui/components/ConfirmDialog';
 import { Screen } from '../../../../core/ui/components/Screen';
 import { useCheckItem } from '../../hooks/useCheckItem';
@@ -12,7 +13,6 @@ import { useDeleteItem } from '../../hooks/useDeleteItem';
 import { useShoppingList } from '../../hooks/useShoppingList';
 import { splitList } from '../../service';
 import type { ShoppingItem } from '../../types';
-import { ItemRow } from './ItemRow';
 import { ItemSheet } from './ItemSheet';
 import { ShoppingIcon } from './ShoppingIcon';
 
@@ -77,7 +77,12 @@ export function ShoppingListScreen() {
   const cartCount = list.inCart.length;
 
   return (
-    <Screen title="Shopping list" back trailing={<ShoppingIcon />} subheader={<AddField onPress={() => openSheet(null)} />}>
+    <Screen
+      title="Shopping list"
+      back
+      trailing={<ShoppingIcon />}
+      subheader={<AddField label="Add an item" accent={theme.primary} onPress={() => openSheet(null)} />}
+    >
       {!!error && <AppText tone="danger">Could not load your list. {error}</AppText>}
 
       {!!data && !loading && total === 0 && (
@@ -104,7 +109,17 @@ export function ShoppingListScreen() {
             </AppText>
           )}
           {list.toBuy.map((item) => (
-            <ItemRow key={item.id} item={item} divider onToggle={() => toggle(item)} onOpen={() => openSheet(item)} />
+            <CheckItemRow
+              key={item.id}
+              name={item.name}
+              checked={item.isChecked}
+              accent={theme.primary}
+              note={item.note}
+              detail={item.quantity}
+              divider
+              onToggle={() => toggle(item)}
+              onOpen={() => openSheet(item)}
+            />
           ))}
         </ListCard>
       )}
@@ -133,7 +148,17 @@ export function ShoppingListScreen() {
           }
         >
           {list.inCart.map((item) => (
-            <ItemRow key={item.id} item={item} divider onToggle={() => toggle(item)} onOpen={() => openSheet(item)} />
+            <CheckItemRow
+              key={item.id}
+              name={item.name}
+              checked={item.isChecked}
+              accent={theme.primary}
+              note={item.note}
+              detail={item.quantity}
+              divider
+              onToggle={() => toggle(item)}
+              onOpen={() => openSheet(item)}
+            />
           ))}
         </ListCard>
       )}
@@ -176,33 +201,6 @@ export function ShoppingListScreen() {
         onCancel={() => setConfirmClear(false)}
       />
     </Screen>
-  );
-}
-
-// Looks like an input and opens the add sheet. Pinned under the header.
-function AddField({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="Add an item"
-      android_ripple={{ color: colors.neutral.ripple.onLight }}
-      style={{
-        height: 44,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-        paddingHorizontal: spacing.md,
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: colors.neutral.border.subtle,
-        backgroundColor: colors.neutral.background.secondary,
-        overflow: 'hidden',
-      }}
-    >
-      <Plus size={20} color={theme.primary} strokeWidth={2.25} />
-      <AppText tone="secondary">Add an item…</AppText>
-    </Pressable>
   );
 }
 

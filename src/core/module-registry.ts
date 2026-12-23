@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import ChefHat from 'lucide-react-native/icons/chef-hat';
 import Contact from 'lucide-react-native/icons/contact';
 import CreditCard from 'lucide-react-native/icons/credit-card';
+import Luggage from 'lucide-react-native/icons/luggage';
 import ShoppingCart from 'lucide-react-native/icons/shopping-cart';
 import type { ModuleKey } from './theme';
 
@@ -52,5 +53,13 @@ export const moduleRegistry: ModuleDefinition[] = [
     icon: ShoppingCart,
     route: '/shopping',
     description: 'What to pick up next time you shop',
+  },
+  {
+    id: 'travel',
+    name: 'Travel',
+    theme: 'travel',
+    icon: Luggage,
+    route: '/travel',
+    description: 'Packing lists and to-dos for your trips',
   },
 ];

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useSnackbar } from '../../../core/ui/components/snackbar/useSnackbar';
-import type { Day } from '../types';
+import type { Day } from '../../../core/days';
 import { subscriptionService } from './subscriptionService';
 
 /**

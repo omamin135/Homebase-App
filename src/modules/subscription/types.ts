@@ -1,7 +1,6 @@
 // Plain domain types for the Subscriptions module. No framework or database imports.
 
-/** A local calendar date, YYYY-MM-DD. */
-export type Day = string;
+import type { Day } from '../../core/days';
 
 /** Categories have no stored colour: the UI derives one from their order (see categoryShades). */
 export type Category = {

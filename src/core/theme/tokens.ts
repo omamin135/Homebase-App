@@ -11,7 +11,6 @@ export const accentPalette = {
   sage: { primary: '#789477', container: '#E4EDE2', subtle: '#F2F6F0' },
   teal: { primary: '#087F80', container: '#D9EEEE', subtle: '#EFF8F7' },
   rose: { primary: '#C16F7E', container: '#F4E2E6', subtle: '#FBF2F4' },
-  amber: { primary: '#C58A36', container: '#F5E9D5', subtle: '#FBF6EC' },
 } as const satisfies Record<string, ModuleTheme>;
 
 // Colours the user's own groupings can take (tags, folders). Separate from
@@ -40,6 +39,9 @@ const modules = {
   // Violet: Lavender's tints with a deeper primary, so white text on it passes
   // contrast (about 5.8:1; Lavender's own #8876AA does not).
   shopping: { primary: '#6E5A9E', container: '#EAE4F3', subtle: '#F5F2F9' },
+  // Ochre: Amber's tints with a deeper primary, so white text on it passes
+  // contrast (about 5.4:1; Amber's own #C58A36 does not).
+  travel: { primary: '#8F6118', container: '#F5E9D5', subtle: '#FBF6EC' },
 } as const satisfies Record<string, ModuleTheme>;
 
 export const colors = {

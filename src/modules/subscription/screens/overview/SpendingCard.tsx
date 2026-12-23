@@ -1,7 +1,8 @@
-import { Pressable, View } from 'react-native';
-import { colors, radius, spacing } from '../../../../core/theme';
+import { View } from 'react-native';
+import { radius, spacing } from '../../../../core/theme';
 import { AppText } from '../../../../core/ui/components/AppText';
 import { Card } from '../../../../core/ui/components/Card';
+import { PillTabs } from '../../../../core/ui/components/PillTabs';
 import type { ShadeOf } from '../../components/categoryShades';
 import { formatMoney } from '../../service';
 import type { Period, SpendingOverview } from '../../types';
@@ -32,7 +33,7 @@ export function SpendingCard({ overview, period, onPeriodChange, shadeOf }: Prop
         <AppText variant="supporting" tone="secondary" style={{ flex: 1 }}>
           {countLine(overview)}
         </AppText>
-        <PeriodSwitch value={period} onChange={onPeriodChange} />
+        <PillTabs tabs={PERIODS} value={period} onChange={onPeriodChange} />
       </View>
 
       <AppText variant="numeric" style={{ fontSize: 32 }}>
@@ -73,42 +74,3 @@ const PERIODS: { value: Period; label: string }[] = [
   { value: 'month', label: 'Monthly' },
   { value: 'year', label: 'Yearly' },
 ];
-
-// Two pill tabs on a grey track; the selected one is a white pill.
-function PeriodSwitch({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
-  return (
-    <View
-      accessibilityRole="tablist"
-      style={{ flexDirection: 'row', padding: 3, borderRadius: radius.pill, backgroundColor: colors.neutral.background.secondary }}
-    >
-      {PERIODS.map((p) => {
-        const selected = p.value === value;
-        return (
-          <Pressable
-            key={p.value}
-            onPress={() => onChange(p.value)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            android_ripple={{ color: colors.neutral.ripple.onLight }}
-            style={{
-              height: 32,
-              paddingHorizontal: spacing.md,
-              justifyContent: 'center',
-              borderRadius: radius.pill,
-              overflow: 'hidden',
-              backgroundColor: selected ? colors.neutral.surface.primary : 'transparent',
-            }}
-          >
-            <AppText
-              variant="supporting"
-              tone={selected ? 'primary' : 'secondary'}
-              style={{ fontWeight: selected ? '600' : '500' }}
-            >
-              {p.label}
-            </AppText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
